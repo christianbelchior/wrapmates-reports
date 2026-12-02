@@ -122,7 +122,7 @@ iframe,webview{position:absolute;inset:0;width:100%;height:100%;border:0;backgro
 .act-list .r{grid-row:span 2;font-size:11.5px;color:var(--muted);text-align:right;padding-top:1px}
 .act-list .c{font-size:13px;line-height:1.3;color:var(--txt);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .act-list .w{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.act-list .p0,.act-list .p1,.act-list .p2{border-left-color:#E5484D}.act-list .p0 .w,.act-list .p1 .w,.act-list .p2 .w{color:#FF9A9D}
+.act-list .ph{border-left-color:#8E63CE}.act-list .ph .w{color:#C9B2F0}.act-list .p0,.act-list .p1,.act-list .p2{border-left-color:#E5484D}.act-list .p0 .w,.act-list .p1 .w,.act-list .p2 .w{color:#FF9A9D}
 .act-list .p3,.act-list .p4{border-left-color:var(--orange)}.act-list .p3 .w,.act-list .p4 .w{color:#FFC08A}
 .act-list .p5,.act-list .p6{border-left-color:#4986E7}
 .act-empty{font-size:12px;color:var(--muted);padding:8px 10px;line-height:1.45}
@@ -235,7 +235,7 @@ var PT={
   'The two PINs do not match.':'Os dois PINs não são iguais.','That PIN is not right.':'Esse PIN não está certo.',
   'Reading the report… If this stays empty, open the report and sign in.':'Lendo o relatório… Se continuar vazio, abra o relatório e faça login.',
   'Nothing waiting on us right now.':'Nada esperando por nós agora.','Checked':'Verificado às','Undo':'Desfazer',
-  'New enquiry':'Novo pedido','Waiting too long':'Esperando há muito tempo','Urgent':'Urgente','Waiting on us':'Esperando por nós','Design needed':'Precisa de design','Promised':'Prometido',
+  'New enquiry':'Novo pedido','Passed to you by Mark':'Passado para você pelo Mark','Passed to you by Lincoln':'Passado para você pelo Lincoln','Passed to you by Christian':'Passado para você pelo Christian','Passed to you by Alessandro':'Passado para você pelo Alessandro','Waiting too long':'Esperando há muito tempo','Urgent':'Urgente','Waiting on us':'Esperando por nós','Design needed':'Precisa de design','Promised':'Prometido',
   'Collapse':'Recolher','Expand':'Expandir','Collapse the side panel':'Recolher o painel lateral','Expand the side panel':'Expandir o painel lateral','Clients that need action':'Clientes que precisam de ação',
   'Version':'Versão','Update required':'Atualização obrigatória','Update ready':'Atualização pronta','Install and restart':'Instalar e reiniciar','Try again':'Tentar de novo','Restarting…':'Reiniciando…','Downloaded':'Baixado','Downloading…':'Baixando…'
 };
@@ -302,13 +302,13 @@ function renderTasks(r){actList.textContent='';
   if(!r){actN.textContent='–';actN.className='n zero';actFoot.textContent='';var e=document.createElement('li');e.className='act-empty';e.textContent=T('Reading the report… If this stays empty, open the report and sign in.');actList.appendChild(e);return;}
   var L=r.items||[];actN.textContent=String(L.length);actN.className='n'+(L.length?'':' zero');actBtn.title=LANG==='pt'?(L.length+(L.length===1?' cliente precisa':' clientes precisam')+' de ação'):(L.length+' client'+(L.length===1?'':'s')+' need action');
   if(!L.length){var z=document.createElement('li');z.className='act-empty';z.textContent=T('Nothing waiting on us right now.');actList.appendChild(z);}
-  L.forEach(function(it,i){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='main p'+it.tier;
+  L.forEach(function(it,i){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='main p'+(it.tier<0?'h':it.tier);
     var rn=document.createElement('span');rn.className='r';rn.textContent=String(i+1);
     var c=document.createElement('span');c.className='c';c.textContent=it.client;
     var w=document.createElement('span');w.className='w';w.textContent=Tw(it.why)+(it.when?' · '+Tw(it.when):'')+(it.owner&&current==='live-christian'&&it.owner!=='Christian'?' · '+it.owner:'');
     b.title=it.client+'\n'+it.why+(it.when?' ('+it.when+')':'')+(it.title?'\n'+it.title:'');
     b.append(rn,c,w);b.onclick=function(){var id=wcId(current);if(id)window.wmTasks.open(id,it.client);};li.appendChild(b);
-    if(window.wmTasks.done){var t=document.createElement('button');t.type='button';t.className='tick';t.title=LANG==='pt'?('Feito: esconder '+it.client+' até mandar mensagem de novo'):('Done: hide '+it.client+' until they message again');t.setAttribute('aria-label',LANG==='pt'?('Marcar '+it.client+' como feito'):('Mark '+it.client+' as done'));
+    if(window.wmTasks.done&&!it.handoff){var t=document.createElement('button');t.type='button';t.className='tick';t.title=LANG==='pt'?('Feito: esconder '+it.client+' até mandar mensagem de novo'):('Done: hide '+it.client+' until they message again');t.setAttribute('aria-label',LANG==='pt'?('Marcar '+it.client+' como feito'):('Mark '+it.client+' as done'));
       t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
       t.onclick=function(){markDone(it.client,li);};li.appendChild(t);}
     actList.appendChild(li);});
@@ -339,16 +339,16 @@ var LOADED_AT={};
 function alertNew(v,r){if(!r||!Array.isArray(r.items)||!user)return;
   // Right after a reload the report is still applying Done / snooze: wait, so nothing is announced twice.
   if(Date.now()-(LOADED_AT[v]||0)<20000)return;
-  var key='wm-seen-'+user+'-'+v,prev=store(key),now=r.items.map(function(i){return i.client;});store(key,JSON.stringify(now));
+  var key='wm-seen-'+user+'-'+v,prev=store(key),now=r.items.map(function(i){return i.key||i.client;});store(key,JSON.stringify(now));
   if(prev===null)return; // first time: just remember what is there
   var seen={};try{JSON.parse(prev).forEach(function(k){seen[k]=1;});}catch(e){}
-  var fresh=r.items.filter(function(i){return !seen[i.client];});
+  var fresh=r.items.filter(function(i){return !seen[i.key||i.client];});
   if(!fresh.length)return;
   if(window.wmWin)window.wmWin.attention();
   if(!bellOn())return;
   chime();
   var pt=LANG==='pt',first=fresh[0];
-  var title=fresh.length===1?(pt?'Precisa de ação: ':'Needs action: ')+first.client:(fresh.length+(pt?' clientes novos precisam de ação':' new clients need action'));
+  var title=fresh.length===1?(first.handoff?(pt?'Passado para você: ':'Passed to you: '):(pt?'Precisa de ação: ':'Needs action: '))+first.client:(fresh.length+(pt?' clientes novos precisam de ação':' new clients need action'));
   var body=fresh.slice(0,4).map(function(i){return (fresh.length>1?i.client+' — ':'')+Tw(i.why)+(i.when?' · '+Tw(i.when):'');}).join('\n');
   try{var n=new Notification(title,{body:body,silent:true,icon:'mark.png',tag:'wm-'+v});
     n.onclick=function(){if(window.wmWin)window.wmWin.focus();show(v);setOpen(true);var id=wcId(v);if(id)window.wmTasks.open(id,first.client);n.close();};}catch(e){}}

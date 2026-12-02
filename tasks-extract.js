@@ -54,6 +54,17 @@ module.exports = function extract() {
       });
     });
   });
+  // Work passed to this person by someone else ("Pass to…" in the report): always first.
+  try {
+    var H = window.WMHANDOFF && window.WMHANDOFF.toMe ? window.WMHANDOFF.toMe() : [];
+    H.forEach(function (h) {
+      out.push({
+        key: 'h:' + h.id, handoff: true, client: h.client, title: h.note || '', why: 'Passed to you by ' + h.from,
+        when: h.note ? String(h.note).slice(0, 80) : '', tier: -1, heat: 0, age: Date.parse(h.at) || 0, section: '',
+        owner: '', channel: '', card: !!cards[h.client]
+      });
+    });
+  } catch (e) {}
   out.sort(function (a, b) { return a.tier - b.tier || b.heat - a.heat || a.age - b.age || a.client.localeCompare(b.client); });
   return { at: d.subtitle ? String(d.subtitle).slice(0, 40) : '', items: out };
 };

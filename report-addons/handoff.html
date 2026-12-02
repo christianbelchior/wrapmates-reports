@@ -1,0 +1,111 @@
+<script>/* WM-HANDOFF (2 Dec 2026, Christian): pass a client to someone else with a note.
+   "Pass to…" on the client sheet (next to Done). Saved in the shared "handoffs" collection:
+   {client, from, to, note, at, status:'open'|'done', done_at, done_by, seen_from}.
+   The person it was passed to sees it at the top of their page ("Passed to you") and taps Done; the sender sees it was done.
+   Christian also sees every open hand-over. The WrapMates Reports desktop app reads window.WMHANDOFF to alert the person.
+   The card itself does not move (use "Change" next to "With ..." for that). Keep this script on every publish. */
+(function(){try{
+var ME=window.WM_VIEW_NAME||'Christian';
+var P=window.WM_PEOPLE||{christian:'Christian',mark:'Mark',lincoln:'Lincoln',alessandro:'Alessandro'};
+var NAMES=Object.keys(P).map(function(k){return P[k];});
+var DB=null,H={};
+try{H=JSON.parse(localStorage.getItem('wm-handoffs')||'{}')||{};}catch(e){H={};}
+function save(){try{localStorage.setItem('wm-handoffs',JSON.stringify(H));}catch(e){}}
+function all(){return Object.keys(H).map(function(id){var v=H[id]||{};v.id=id;return v;}).sort(function(a,b){return String(b.at||'').localeCompare(String(a.at||''));});}
+function toMe(){return all().filter(function(h){return h.to===ME&&h.status!=='done';});}
+function fromMe(){var lim=Date.now()-7*864e5;return all().filter(function(h){return h.from===ME&&h.to!==ME&&!h.seen_from&&(h.status!=='done'||(Date.parse(h.done_at||h.at)||0)>lim);});}
+function others(){return all().filter(function(h){return h.status!=='done'&&h.from!==ME&&h.to!==ME;});}
+function openOf(c){return all().filter(function(h){return h.client===c&&h.status!=='done';});}
+window.WMHANDOFF={me:ME,toMe:toMe,fromMe:fromMe,openOf:openOf,all:all};
+function t(s){var d=new Date(s);if(isNaN(d))return '';function p(n){return (n<10?'0':'')+n;}return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes());}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function btn(cls,txt,fn){var b=mk('button',cls,txt);b.type='button';b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();fn(b);});return b;}
+function nid(){return 'h_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function write(id,v,merge){H[id]=Object.assign({},H[id]||{},v);save();paint();
+  if(!DB)return Promise.reject(new Error('offline'));
+  var ref=DB.collection('handoffs').doc(id);return Promise.resolve(merge?ref.update(v):ref.set(v));}
+function send(client,to,note){var v={client:client,from:ME,to:to,note:String(note||'').slice(0,1000),at:new Date().toISOString(),status:'open'};return write(nid(),v,false);}
+function done(h){return write(h.id,{status:'done',done_at:new Date().toISOString(),done_by:ME},true);}
+function seen(h){return write(h.id,{seen_from:true},true);}
+function openCard(c){var hit=null;Array.prototype.forEach.call(document.querySelectorAll('.client[data-client]'),function(e){if(!hit&&e.dataset.client===c&&!e.closest('.sheet'))hit=e;});
+  if(hit){hit.scrollIntoView({block:'center'});hit.click();return true;}return false;}
+
+/* ---------- the box at the top of the page ---------- */
+var box=null;
+function place(){if(box&&box.isConnected)return true;var pp=document.getElementById('people');if(!pp||!pp.parentNode)return false;
+  box=mk('section','wm-ho');box.id='wm-ho';box.setAttribute('aria-live','polite');pp.parentNode.insertBefore(box,pp);return true;}
+function row(h,kind){var r=mk('div','wm-ho-r'+(h.status==='done'?' is-done':''));
+  var top=mk('div','wm-ho-t');var cb=btn('wm-ho-c',h.client,function(){if(!openCard(h.client))msg.textContent='This client is not on this page. It is on '+(h.from===ME?h.to:h.from)+"'s page.";});top.appendChild(cb);
+  var who=kind==='in'?'from '+h.from:kind==='out'?'to '+h.to:h.from+' to '+h.to;top.appendChild(mk('span','wm-ho-w',who+' · '+t(h.at)));r.appendChild(top);
+  if(h.note)r.appendChild(mk('p','wm-ho-n',h.note));
+  var act=mk('div','wm-ho-a'),msg=mk('span','wm-ho-m');
+  if(kind==='in'||kind==='all'){if(kind==='in')act.appendChild(btn('wm-ho-b go','Done',function(b){b.disabled=true;done(h).catch(function(){b.disabled=false;msg.textContent='Could not save. Check you are online and try again.';});}));}
+  if(kind==='out'){if(h.status==='done'){act.appendChild(mk('span','wm-ho-ok','Done by '+(h.done_by||h.to)+' · '+t(h.done_at)));act.appendChild(btn('wm-ho-b','OK',function(b){b.disabled=true;seen(h).catch(function(){b.disabled=false;});}));}
+    else act.appendChild(mk('span','wm-ho-wait','Waiting for '+h.to));}
+  if(kind==='all')act.appendChild(mk('span','wm-ho-wait','Waiting for '+h.to));
+  act.appendChild(msg);r.appendChild(act);return r;}
+function group(title,items,kind){var g=mk('div','wm-ho-g wm-ho-'+kind);g.appendChild(mk('h3',null,title+' ('+items.length+')'));items.forEach(function(h){g.appendChild(row(h,kind));});return g;}
+function paintBox(){if(!place())return;var a=toMe(),b=fromMe(),c=ME==='Christian'?others():[];box.textContent='';box.hidden=!(a.length||b.length||c.length);if(box.hidden)return;
+  if(a.length)box.appendChild(group('Passed to you',a,'in'));
+  if(b.length)box.appendChild(group('You passed',b,'out'));
+  if(c.length)box.appendChild(group('Passed between the team',c,'all'));}
+
+/* ---------- small tag on the client cards in the lists ---------- */
+var tagging=false;
+function paintTags(){tagging=true;try{Array.prototype.forEach.call(document.querySelectorAll('.client[data-client]'),function(e){if(e.closest('.sheet')||e.closest('#wm-ho'))return;
+  var o=openOf(e.dataset.client),txt=o.length?'Passed to '+o.map(function(h){return h.to;}).filter(function(v,i,s){return s.indexOf(v)===i;}).join(', '):'';
+  var tg=e.querySelector(':scope > .wm-ho-tag');if(!txt){if(tg)tg.remove();return;}
+  if(!tg){tg=mk('span','wm-ho-tag');tg.setAttribute('translate','no');e.insertBefore(tg,e.firstChild);}if(tg.textContent!=='→ '+txt.slice(10))tg.textContent='→ '+txt.slice(10);});}catch(e){}tagging=false;}
+
+/* ---------- "Pass to…" on the client sheet ---------- */
+function sheetClient(sh){var d=sh.querySelector('.wx-done[data-client]')||sh.querySelector('[data-client]');return d?d.dataset.client:'';}
+function enhance(sh){if(!sh||sh.__wmHo)return;var n=0;(function tryIt(){if(!sh.isConnected)return;var dn=sh.querySelector('.wx-done[data-client]');
+  if(!dn){if(++n<40)setTimeout(tryIt,150);return;}if(sh.__wmHo)return;sh.__wmHo=true;var client=sheetClient(sh);if(!client)return;
+  var acts=dn.parentNode,pb=btn('wm-ho-pass','Pass to…',function(){panel.hidden=!panel.hidden;if(!panel.hidden)ta.focus();});acts.appendChild(pb);
+  var panel=mk('div','wm-ho-p');panel.hidden=true;var to='',lab=mk('div','wm-ho-pl','Pass '+client+' to:');panel.appendChild(lab);
+  var ch=mk('div','wm-ho-ch');NAMES.forEach(function(nm){if(nm===ME)return;ch.appendChild(btn('wm-ho-o',nm,function(b){to=nm;Array.prototype.forEach.call(ch.children,function(x){x.classList.toggle('on',x===b);});upd();}));});panel.appendChild(ch);
+  var ta=mk('textarea','wm-ho-ta');ta.rows=3;ta.placeholder='What needs doing? (e.g. send the frosting quote by Friday)';ta.addEventListener('input',upd);panel.appendChild(ta);
+  var row2=mk('div','wm-ho-a'),go=btn('wm-ho-b go','Pass',function(){if(!to)return;go.disabled=true;st.textContent='Passing to '+to+'…';
+      send(client,to,ta.value).then(function(){st.textContent='Passed to '+to+'. They will see it at the top of their page.';ta.value='';to='';Array.prototype.forEach.call(ch.children,function(x){x.classList.remove('on');});setTimeout(function(){panel.hidden=true;st.textContent='';},2500);cur();},
+        function(){go.disabled=false;st.textContent='Could not save. Check you are online and try again.';});}),
+      cx=btn('wm-ho-b','Cancel',function(){panel.hidden=true;}),st=mk('span','wm-ho-m');
+  row2.appendChild(go);row2.appendChild(cx);row2.appendChild(st);panel.appendChild(row2);
+  var now=mk('div','wm-ho-now');panel.appendChild(now);
+  function upd(){go.disabled=!to;go.textContent=to?'Pass to '+to:'Choose a person first';}
+  function cur(){var o=openOf(client);now.textContent=o.length?o.map(function(h){return 'Already passed to '+h.to+' by '+h.from+' ('+t(h.at)+')'+(h.note?': '+h.note:'');}).join('\n'):'';}
+  sh.__wmHoCur=cur;upd();cur();acts.parentNode.insertBefore(panel,acts.nextSibling);})();}
+
+function paint(){paintBox();paintTags();Array.prototype.forEach.call(document.querySelectorAll('.sheet'),function(s){if(s.__wmHoCur)s.__wmHoCur();});}
+window.WMHANDOFF.paint=paint;
+
+var css='.wm-ho{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:#FFF7EE;border:1px solid #F6C48F;font-family:inherit}.wm-ho[hidden]{display:none}'+
+'.wm-ho h3{margin:0 0 8px;font-size:14px;font-weight:600;color:#0E1634}.wm-ho-g+.wm-ho-g{margin-top:12px;padding-top:10px;border-top:1px solid #F6C48F}'+
+'.wm-ho-r{padding:8px 10px;margin:6px 0;border-radius:10px;background:#fff;border:1px solid #F1DFC9}.wm-ho-r.is-done{opacity:.8}'+
+'.wm-ho-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.wm-ho-c{all:unset;cursor:pointer;font-weight:600;color:#0E1634;text-decoration:underline;text-underline-offset:2px}'+
+'.wm-ho-c:focus-visible,.wm-ho-b:focus-visible,.wm-ho-o:focus-visible,.wm-ho-pass:focus-visible{outline:2px solid #F68720;outline-offset:2px}'+
+'.wm-ho-w{font-size:12.5px;color:#6b7280}.wm-ho-n{margin:5px 0 0;white-space:pre-wrap;font-size:13.5px;color:#111827}'+
+'.wm-ho-a{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:7px}.wm-ho-m{font-size:12.5px;color:#B45309}'+
+'.wm-ho-b{font:inherit;font-size:12.5px;font-weight:600;border:1px solid #D1D5DB;border-radius:999px;padding:4px 12px;background:#fff;color:#0E1634;cursor:pointer}'+
+'.wm-ho-b.go{background:#F68720;border-color:#F68720;color:#0E1634}.wm-ho-b:disabled{opacity:.6;cursor:default}'+
+'.wm-ho-ok{font-size:12.5px;font-weight:600;color:#047857}.wm-ho-wait{font-size:12.5px;color:#6b7280;font-style:italic}'+
+'.wm-ho-tag{display:inline-block;margin:0 0 4px;padding:1px 8px;border-radius:999px;background:#F68720;color:#0E1634;font-size:11.5px;font-weight:600}'+
+'.wm-ho-pass{font:inherit;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 12px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;margin-left:6px}.wm-ho-pass:hover{background:rgba(255,255,255,.2)}'+
+'.wm-ho-p{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#E9ECF5;font-size:13px}.wm-ho-p[hidden]{display:none}'+
+'.wm-ho-pl{font-weight:600;margin-bottom:6px}.wm-ho-ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}'+
+'.wm-ho-o{font:inherit;font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 12px;background:transparent;color:#fff;cursor:pointer}.wm-ho-o.on{background:#F68720;border-color:#F68720;color:#0E1634}'+
+'.wm-ho-ta{box-sizing:border-box;width:100%;font:inherit;font-size:13px;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(14,22,52,.6);color:#fff;resize:vertical}'+
+'.wm-ho-p .wm-ho-b{border-color:rgba(255,255,255,.3);background:transparent;color:#fff}.wm-ho-p .wm-ho-b.go{background:#F68720;border-color:#F68720;color:#0E1634}.wm-ho-p .wm-ho-m{color:#F6C48F}'+
+'.wm-ho-now{margin-top:6px;font-size:12px;color:#F6C48F;white-space:pre-wrap}.wm-ho-now:empty{display:none}';
+var st=document.createElement('style');st.id='wm-ho-css';st.textContent=css;(document.head||document.documentElement).appendChild(st);
+
+function hook(){if(!(window.claude&&claude.use))return false;claude.use('db').then(function(db){if(!db)return;DB=db;
+  try{db.collection('handoffs').onSnapshot(function(q){var M={};q.docs.forEach(function(d){var v=d.data()||{};if(v.client&&v.to)M[d.id]=v;});H=M;save();paint();},function(){});}catch(e){}},function(){});return true;}
+if(!hook()){var hn=0,ht=setInterval(function(){if(hook()||++hn>40)clearInterval(ht);},250);}
+var pend=0;
+try{new MutationObserver(function(ms){var sheet=false,list=false;ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.classList&&n.classList.contains('sheet'))enhance(n);else if(n.querySelector&&n.querySelector('.wx-done[data-client]')){var s=n.closest&&n.closest('.sheet');if(s)enhance(s);}
+    if(!tagging&&!(n.classList&&(n.classList.contains('wm-ho-tag')||n.closest('#wm-ho'))))list=true;});});
+  if(list){clearTimeout(pend);pend=setTimeout(function(){paintBox();paintTags();},120);}}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+function start(){paint();Array.prototype.forEach.call(document.querySelectorAll('.sheet'),enhance);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else setTimeout(start,0);
+}catch(e){try{console.error('handoff',e);}catch(_){}}})();
+</script>

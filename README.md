@@ -55,4 +55,6 @@ Desktop app (Electron) that shows the WrapMates live report pages for Mark, Chri
 
 ## 1.9.1
 - Only one copy of the app runs at a time: opening it again brings the open window to the front. (A second copy could not read the saved PINs and settings, so it did not lock.)
+- New user Lincoln: his own PIN, the same client list as Mark (new enquiries reach Mark, Lincoln and Christian), locked like Mark.
+- Work passed with "Pass to…" on a client card shows first in "Needs action" for the person it was passed to, with sound and a notification.
 - When Mark is signed in, the side panel shows whether the computer is locked ("Locked") or, if not, why: Christian needs to sign in on that computer once to create his PIN, then Mark signs in again.
