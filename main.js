@@ -62,10 +62,14 @@ ipcMain.handle('app-version', () => app.getVersion());
 // ---------- "Needs action" list in the side panel ----------
 // Reads the open report page (inside its artifact frame) and returns the clients needing action.
 const EXTRACT = '(' + require('./tasks-extract.js').toString() + ')()';
+function framesOf(wc) {
+  if (!wc || wc.isDestroyed()) return [];
+  try { return wc.mainFrame.framesInSubtree.filter((f) => /(^|\.)claudeusercontent\.com$/.test(new URL(f.url).hostname)); } catch { return []; }
+}
 function reportFrames(id) {
   const wc = webContents.fromId(Number(id));
   if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') return [];
-  try { return wc.mainFrame.framesInSubtree.filter((f) => /(^|\.)claudeusercontent\.com$/.test(new URL(f.url).hostname)); } catch { return []; }
+  return framesOf(wc);
 }
 ipcMain.handle('tasks-get', async (_e, id) => {
   for (const f of reportFrames(id)) {
@@ -95,8 +99,8 @@ const TR_PAGE = require('./translate-page.js').toString();
 const trBusy = new Set();
 function trCall(op, arg) { return '(' + TR_PAGE + ')(' + JSON.stringify(op) + ',' + JSON.stringify(arg || null) + ')'; }
 // on=true: translate everything shown now (and keep up with new text); on=false: back to English.
-ipcMain.handle('tr-set', async (_e, id, on) => {
-  const frames = reportFrames(id);
+ipcMain.handle('tr-set', (_e, id, on) => trFrames(reportFrames(id), on, id));
+async function trFrames(frames, on, id) {
   if (!on) {
     for (const f of frames) { try { await f.executeJavaScript(trCall('off')); } catch {} }
     return { ok: true };
@@ -125,7 +129,7 @@ ipcMain.handle('tr-set', async (_e, id, on) => {
   } finally {
     trBusy.delete(id);
   }
-});
+}
 
 // ---------- Back / reload keep your place in the report ----------
 const NAV = require('./nav-state.js');
@@ -137,17 +141,68 @@ async function inReport(id, js) {
   }
   return null;
 }
-ipcMain.handle('nav-capture', (_e, id) => inReport(id, NAV_CAPTURE));
+const TAB = require('./tab-window.js');
+const TAB_HOOK = '(' + TAB.hook.toString() + ')(' + NAV.capture.toString() + ');';
+// Runs every 2 s on the open report: remembers where you are, and makes sure card tabs open in their own window.
+ipcMain.handle('nav-capture', (_e, id) => inReport(id, TAB_HOOK + NAV_CAPTURE));
 ipcMain.handle('nav-back', async (_e, id) => !!(await inReport(id, NAV_BACK)));
-ipcMain.handle('nav-restore', (_e, id, state) => {
-  if (!state || typeof state !== 'object') return false;
-  const safe = JSON.stringify({
+function safeNav(state) {
+  return {
     view: String(state.view || '').slice(0, 40), section: String(state.section || '').slice(0, 80), search: String(state.search || '').slice(0, 120),
     card: String(state.card || '').slice(0, 300), tab: String(state.tab || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 30),
     y: Math.max(0, Number(state.y) || 0), sy: Math.max(0, Number(state.sy) || 0),
-  });
-  return inReport(id, '(' + NAV.restore.toString() + ')(' + safe + ')');
+  };
+}
+ipcMain.handle('nav-restore', (_e, id, state) => {
+  if (!state || typeof state !== 'object') return false;
+  return inReport(id, '(' + NAV.restore.toString() + ')(' + JSON.stringify(safeNav(state)) + ')');
 });
+
+// ---------- Card tabs open in their own window ----------
+// The window shows the same report (same sign-in), opens the same client on the chosen tab and makes the card fill it.
+function openTabWindow(contents, raw) {
+  let st;
+  try { st = JSON.parse(decodeURIComponent(raw)); } catch { return; }
+  if (!st || typeof st !== 'object' || !st.card) return;
+  const nav = safeNav(st);
+  nav.y = 0; nav.sy = 0;
+  const pt = !!st.pt;
+  const label = String(st.label || '').slice(0, 40);
+  const url = contents.getURL();
+  if (!isReportPage(url)) return;
+  const parent = BrowserWindow.fromWebContents(contents.hostWebContents || contents) || mainWin;
+  const w = new BrowserWindow({
+    width: 1100, height: 900, minWidth: 520, minHeight: 400, backgroundColor: '#0E1634',
+    title: nav.card + (label ? ' · ' + label : '') + ' · WrapMates', icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
+    webPreferences: { session: contents.session, contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  w.__tabwin = true;
+  w.on('page-title-updated', (e) => e.preventDefault()); // keep "Client · Tab" as the window title
+  w.webContents.on('before-input-event', (ev, input) => { if (input.type === 'keyDown' && input.key === 'Escape') { ev.preventDefault(); w.close(); } });
+  const wc = w.webContents;
+  const run = async (js) => {
+    for (const f of framesOf(wc)) { try { const r = await f.executeJavaScript(js); if (r !== null && r !== undefined && r !== false) return r; } catch {} }
+    return null;
+  };
+  const RESTORE = 'window.__wmTabWin=true;(' + NAV.restore.toString() + ')(' + JSON.stringify(nav) + ')';
+  const FOCUS = '(' + TAB.focus.toString() + ')(' + JSON.stringify(nav.tab) + ')';
+  let restored = false, tries = 0;
+  const timer = setInterval(async () => {
+    if (w.isDestroyed()) { clearInterval(timer); return; }
+    tries++;
+    if (!restored) {
+      const r = await run(RESTORE);
+      if (r === true) restored = true;
+      else if (tries > 60) clearInterval(timer); // report never loaded (signed out?): leave the window as it is
+      return;
+    }
+    const f = await run(FOCUS);
+    if (f === 'gone') { clearInterval(timer); if (!w.isDestroyed()) w.close(); return; }
+    if (pt) trFrames(framesOf(wc), true, 'tab-' + wc.id).catch(() => {});
+  }, 700);
+  w.on('closed', () => clearInterval(timer));
+  w.loadURL(url);
+}
 
 // Photos and files from the report open in their own window, so the report stays exactly where it was.
 function isReportPage(url) {
@@ -223,9 +278,15 @@ app.on('web-contents-created', (_e, contents) => {
   const isWv = () => contents.getType() === 'webview';
   // Links to Gmail, WhatsApp, phone numbers etc. open in the normal browser / apps.
   contents.setWindowOpenHandler(({ url }) => {
-    if (isWv()) {
+    if (url.startsWith('https://wm-tab.invalid/#')) {
+      if (isWv()) openTabWindow(contents, url.slice('https://wm-tab.invalid/#'.length));
+      return { action: 'deny' };
+    }
+    const owner = !isWv() && BrowserWindow.fromWebContents(contents);
+    if (isWv() || (owner && owner.__tabwin)) {
       const who = whoFor(contents);
       if (isAsset(url)) openViewer(contents, url);
+      else if (!isWv()) { if (!/^https:\/\/([a-z0-9-]+\.)*claude\.ai\//i.test(url)) shell.openExternal(url); }
       else if (allowedInWebview(url, who)) contents.loadURL(url);
       else if (!/^https:\/\/([a-z0-9-]+\.)*claude\.ai\//i.test(url)) shell.openExternal(url);
       return { action: 'deny' };
@@ -245,6 +306,7 @@ app.on('web-contents-created', (_e, contents) => {
     }
     const bw = BrowserWindow.fromWebContents(contents);
     if (bw && bw.__viewer && isAsset(url)) return;
+    if (bw && bw.__tabwin && allowedInWebview(url, whoFor(contents))) return;
     if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); }
   });
   {

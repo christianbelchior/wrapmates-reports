@@ -37,3 +37,7 @@ Desktop app (Electron) that shows the WrapMates live report pages for Mark, Chri
 ## 1.7.2
 - Proper names are never translated: every client, person and company name in the report (and each part of names like "OTHM (Lincoln Madzinga)" or "Rose Bakery – Jane Doe"), capitalised names inside sentences ("Peter Jones", "Smith Plumbing Ltd"), acronyms (OTHM, BMW) and the team / app names. They are sent to Google marked "do not translate", so the sentence around them still reads naturally.
 - Trade words fixed: wrap → envelopamento, frosting → jateamento (Google said "envoltório" and "glacê").
+
+## 1.8.0
+- The tabs of a client card (Reply, Notes, Media, Visual, Create, Production, Designer, Skills, Timeline, Contact, Parcels, Ask AI) now open in their own window, already on that client and that tab, with the card filling the window and the tab's content at the top: no more scrolling down the card. The report behind stays exactly where it was.
+- The window is titled with the client and the tab; Esc or the card's Close closes it. With Portuguese on, the new window is translated too.
