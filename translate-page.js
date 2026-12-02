@@ -23,7 +23,9 @@ module.exports = function wmTr(op, arg) {
     '.wm-pin-b', '.tag.wm-prom', '.wl-chip.wm-prom', 'button[data-wmclose]', '.dcx-badge', '.pcx-badge', '.v18-live', '.wl-w',
     '#pbnow', '#pbtray', '.mast .scn-l', '.wx-pills', '.heat-row',
     '#people section.by-section > details > summary', '#quest-top > * > summary', '#quest-top > * > h2',
-    '.sheet h5', 'dl.kv dt'
+    '.sheet h5', 'dl.kv dt',
+    // Client and company names shown by the report and its add-ons
+    '.wm-co', '.wx-co-i', '.wm-ho-c', '.wm-tl-c', '.wm-tl-sr b', '.wm-tl-card b', '[data-client] > h4'
   ].join(',');
   // The client card is finished by the report a moment after it opens (it reads its English headings then).
   function sheetNotReady(el) {
@@ -147,10 +149,25 @@ module.exports = function wmTr(op, arg) {
       v = key(v || '');
       if (v.length < 2 || v.length > 120 || !/[A-Za-z]/.test(v)) return;
       set[v] = 1;
+      // Also the name without Ltd / Limited / brackets: "Amigos Food Ltd (John)" -> "Amigos Food"
+      var base = v.replace(/\s*\(.*?\)\s*/g, ' ').replace(/[\s,.]+(ltd|limited|llp|plc|inc|co|uk|london)\.?$/i, '').trim();
+      if (base.length >= 3 && base !== v && /[A-Z]/.test(base)) set[base] = 1;
       v.split(/\s*[()|·•,\/;]\s*|\s+[-–—]\s+/).forEach(function (x) { x = x.trim(); if (x.length >= 2 && x !== v && /[A-Z]/.test(x)) set[x] = 1; });
     }
     document.querySelectorAll('[data-client]').forEach(function (e) { add(e.dataset.client); });
-    var el = document.getElementById('report-data');
+    // Company names saved by the team (the "companies" list behind the · Company label on the cards)
+    try {
+      var co = JSON.parse(localStorage.getItem('wm-co') || '{}') || {};
+      Object.keys(co).forEach(function (c) {
+        add(c);
+        var v = co[c] || {};
+        Object.keys(v).forEach(function (k) {
+          if (typeof v[k] === 'string' && !/^(by|at|src|source|updated|note)$/i.test(k) && v[k].length <= 80 && !/@|^\d|^https?:/i.test(v[k])) add(v[k]);
+        });
+      });
+    } catch (e) {}
+    ['report-data', 'report-data-mark', 'report-data-alessandro'].forEach(function (id) {
+    var el = document.getElementById(id);
     if (el) {
       try {
         (function dig(o, depth) {
@@ -158,12 +175,13 @@ module.exports = function wmTr(op, arg) {
           if (Array.isArray(o)) { o.forEach(function (x) { dig(x, depth + 1); }); return; }
           for (var k in o) {
             var v = o[k];
-            if (typeof v === 'string' && /^(client|name|company|contact|customer|business|owner|person|who|from|to)$/i.test(k)) add(v);
+            if (typeof v === 'string' && /^(client|name|company|contact|customer|business|owner|person|who|from|to|trading_name|company_name|reviewer)$/i.test(k)) add(v);
             else if (v && typeof v === 'object') dig(v, depth + 1);
           }
         })(JSON.parse(el.textContent), 0);
       } catch (e) {}
     }
+    });
     return Object.keys(set).slice(0, 4000);
   }
   if (op === 'off') {

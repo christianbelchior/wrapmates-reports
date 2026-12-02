@@ -143,8 +143,14 @@ async function translate(texts, names) {
   for (const t of new Set(texts)) {
     if (typeof t !== 'string' || !t) continue;
     if (keep(t)) { result[t] = t; continue; }
-    if (c.has(t)) { result[t] = c.get(t); continue; }
     const p = protect(t);
+    if (c.has(t)) {
+      // An older translation that changed a name (saved before that name was known) is translated again.
+      const v = c.get(t);
+      const ok = p.whole ? v === t : nameRanges(t).every(([a, b]) => v.includes(t.slice(a, b)));
+      if (ok) { result[t] = v; continue; }
+      c.delete(t);
+    }
     if (p.whole) { result[t] = t; continue; }
     todo.push({ t, html: p.html });
   }
@@ -164,4 +170,4 @@ async function translate(texts, names) {
   return result;
 }
 
-module.exports = { translate };
+module.exports = { translate, _test: { protect, setNames, nameRanges } };

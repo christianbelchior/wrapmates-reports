@@ -54,6 +54,7 @@ Desktop app (Electron) that shows the WrapMates live report pages for Mark, Chri
 - **Locked mode** (Mark): the app stays maximised and can't be minimised or closed, but is no longer on top of everything: other programs open in front of it and the taskbar stays visible.
 
 ## 1.9.3
+- Portuguese: company names are never translated (e.g. "Amigos Food" no longer becomes "Comida amigo"). Names now also come from Mark's and Alessandro's lists and the saved company names, "Ltd" / brackets are ignored when matching, and older saved translations that changed a name are translated again.
 - Locked mode: the window is checked twice a second and brought back if it was minimised in a way that sends no event (taskbar, Windows+M, Windows+D, Alt+Space).
 
 ## 1.9.2
