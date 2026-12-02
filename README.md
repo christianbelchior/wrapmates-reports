@@ -53,6 +53,9 @@ Desktop app (Electron) that shows the WrapMates live report pages for Mark, Chri
 - **Alerts for new clients**: when a new client appears in "Needs action", a sound plays and a Windows notification shows (click it to open the client); the taskbar icon shows how many clients need action and flashes. The bell next to "Needs action" turns the sound and notification off/on.
 - **Locked mode** (Mark): the app stays maximised and can't be minimised or closed, but is no longer on top of everything: other programs open in front of it and the taskbar stays visible.
 
+## 1.9.3
+- Locked mode: the window is checked twice a second and brought back if it was minimised in a way that sends no event (taskbar, Windows+M, Windows+D, Alt+Space).
+
 ## 1.9.2
 - Reminders set with "Remind me" on a client card show first in "Needs action" when they fall due, with sound and a notification.
 - Ctrl+K anywhere in the app opens the client search of the open report.

@@ -36,6 +36,14 @@ function createWindow() {
   win.on('minimize', () => { if (locked) setImmediate(() => { if (!win.isDestroyed()) { win.restore(); win.focus(); } }); });
   win.on('hide', () => { if (locked) setImmediate(() => { if (!win.isDestroyed()) win.show(); }); });
   win.on('unmaximize', () => { if (locked) setImmediate(() => { if (!win.isDestroyed()) win.maximize(); }); });
+  // Some ways of minimising on Windows (taskbar click, Windows+M, Windows+D, Alt+Space) do not always send an event:
+  // while locked, check twice a second and bring the window back.
+  setInterval(() => {
+    if (!locked || win.isDestroyed()) return;
+    if (win.isMinimized()) { win.restore(); win.focus(); }
+    else if (!win.isVisible()) win.show();
+    else if (!win.isMaximized() && !win.isFullScreen()) win.maximize();
+  }, 500);
 }
 
 // ---------- Locked mode (Mark's computer): maximised, no minimise / close; other programs can still open in front ----------
