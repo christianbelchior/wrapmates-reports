@@ -58,9 +58,12 @@ iframe,webview{position:absolute;inset:0;width:100%;height:100%;border:0;backgro
 .bar button{all:unset;cursor:pointer;color:var(--txt);padding:5px 10px;border-radius:6px;font-size:13px}
 .bar button:hover{background:#1B2550}
 .bar button:focus-visible{outline:2px solid var(--orange)}
-.bar #b-lang{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule)}
-.bar #b-lang svg{width:15px;height:15px;color:var(--orange)}
-.bar #b-lang[aria-pressed="true"]{background:#1B2550;border-color:var(--orange)}
+.lang{display:inline-flex;gap:4px;margin-left:4px}
+.bar .lang button{display:inline-flex;align-items:center;padding:4px 6px;border:2px solid transparent;border-radius:7px;opacity:.55;transition:opacity .15s}
+.bar .lang button:hover{opacity:.9}
+.bar .lang button[aria-pressed="true"]{opacity:1;border-color:var(--orange);background:#1B2550}
+.lang svg{width:30px;height:20px;display:block;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.lang .busy{font-size:12px;color:var(--muted);align-self:center;margin-left:4px}
 #b-url{color:var(--muted);font-size:12px;margin-left:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:50%}
 #online-wrap webview{top:40px;height:calc(100% - 40px)}
 
@@ -147,7 +150,11 @@ iframe,webview{position:absolute;inset:0;width:100%;height:100%;border:0;backgro
       <div class="bar">
         <button id="b-back" title="Back" data-tt="Back">&#8592; <span data-t>Back</span></button>
         <button id="b-reload" title="Reload now" data-tt="Reload now" data-t>Reload now</button>
-        <button id="b-lang" type="button" aria-pressed="false" title="Translate everything into Portuguese"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span id="b-lang-l">Português</span></button>
+        <div class="lang" role="group" aria-label="Idioma / Language">
+          <button id="b-pt" type="button" aria-pressed="false" title="Traduzir tudo para português" aria-label="Português"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#009C3B"/><path d="M15 2.2 27.4 10 15 17.8 2.6 10z" fill="#FFDF00"/><circle cx="15" cy="10" r="4.6" fill="#002776"/><path d="M10.5 9.1c3-.9 6.3-.6 8.9.9" stroke="#fff" stroke-width="1" fill="none"/></svg></button>
+          <button id="b-en" type="button" aria-pressed="true" title="Keep everything in English" aria-label="English"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect x="12.5" width="5" height="20" fill="#CE1124"/><rect y="7.5" width="30" height="5" fill="#CE1124"/></svg></button>
+          <span class="busy" id="b-lang-busy" hidden>Traduzindo…</span>
+        </div>
         <span id="b-url"></span>
       </div>
       <div class="ghint" id="ghint" hidden>
@@ -225,9 +232,7 @@ function applyShell(){document.documentElement.lang=LANG==='pt'?'pt-BR':'en-GB';
   document.querySelectorAll('[data-t]').forEach(function(e){if(e.dataset.t==='')e.dataset.t=e.textContent;e.textContent=T(e.dataset.t);});
   document.querySelectorAll('[data-th]').forEach(function(e){if(e.dataset.th==='')e.dataset.th=e.innerHTML;e.innerHTML=T(e.dataset.th);});
   document.querySelectorAll('[data-tt]').forEach(function(e){e.title=T(e.dataset.tt);});
-  var b=document.getElementById('b-lang'),pt=LANG==='pt';b.setAttribute('aria-pressed',String(pt));
-  document.getElementById('b-lang-l').textContent=pt?'English':'Português';
-  b.title=pt?'Voltar tudo para o inglês':'Translate everything into Portuguese (traduzir tudo para português)';}
+  var pt=LANG==='pt';document.getElementById('b-pt').setAttribute('aria-pressed',String(pt));document.getElementById('b-en').setAttribute('aria-pressed',String(!pt));}
 var LABEL={'live-mark':['Mark','d-mark'],'live-christian':['Christian','d-christian'],'live-alessandro':['Alessandro','d-alessandro'],'online':['All reports','d-online']};
 var URLS={'live-mark':'https://claude.ai/artifact/Vc4yAizv2Nytwv6GaqNsD6#mark','live-christian':'https://claude.ai/artifact/Vc4yAizv2Nytwv6GaqNsD6#christian','live-alessandro':'https://claude.ai/artifact/Vc4yAizv2Nytwv6GaqNsD6#alessandro','online':'https://claude.ai/code/artifacts'};
 var HOUR=60*60*1000,views={},current=null,user=null;
@@ -324,9 +329,10 @@ function setLang(l){LANG=l==='pt'?'pt':'en';store('wm-lang',LANG);applyShell();
   if(current){urlEl.textContent=updatedText(views[current].at);renderTasks(TASKS[current]||null);}
   var ver=document.getElementById('ver');if(ver.dataset.v)ver.textContent=T('Version')+' '+ver.dataset.v;
   var tg=document.getElementById('side-tgl'),mini=appEl.classList.contains('mini');tg.title=T(mini?'Expand':'Collapse');tg.setAttribute('aria-label',T(mini?'Expand the side panel':'Collapse the side panel'));
-  if(LANG==='pt'){var b=document.getElementById('b-lang-l');b.textContent='Traduzindo…';trView(current).then(function(){applyShell();});}
+  if(LANG==='pt'){var bz=document.getElementById('b-lang-busy');bz.hidden=false;trView(current).then(function(){bz.hidden=true;});}
   else Object.keys(views).forEach(function(v){trView(v);});}
-document.getElementById('b-lang').onclick=function(){setLang(LANG==='pt'?'en':'pt');};
+document.getElementById('b-pt').onclick=function(){if(LANG!=='pt')setLang('pt');};
+document.getElementById('b-en').onclick=function(){if(LANG!=='en')setLang('en');};
 applyShell();
 function buildNav(){var nl=document.getElementById('navlist');nl.textContent='';
   PEOPLE[user].views.forEach(function(v){var b=document.createElement('button');b.className='nav';b.type='button';b.dataset.view=v;

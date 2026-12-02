@@ -25,5 +25,5 @@ Desktop app (Electron) that shows the WrapMates live report pages for Mark, Chri
 - The Mark and Alessandro buttons now open the new shared WrapMates Live app (each on their own view) instead of the old pages, which are no longer updated and showed an orange warning. Christian's button is unchanged.
 
 ## 1.7.0
-- **Português** button in the top bar: one click translates the open report into Portuguese (and keeps translating new text as you open cards, sections and searches). The app's own panel, sign-in and update screens switch to Portuguese too. Click **English** to go back. The choice is remembered.
+- Two flags in the top bar: the **Brazil flag** translates the open report into Portuguese in one click (and keeps translating new text as you open cards, sections and searches); the **England flag** puts everything back in English. The app's own panel, sign-in and update screens switch too. The chosen flag has an orange frame, and the choice is remembered.
 - Translation uses Google Translate; each text is translated once and cached on the computer. Codes, emails, links, prices and numbers are left as they are. Back and reloads still keep your place while Portuguese is on.
