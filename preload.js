@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('wmNav', {
   capture: (id) => ipcRenderer.invoke('nav-capture', id),
   restore: (id, state) => ipcRenderer.invoke('nav-restore', id, state),
   back: (id) => ipcRenderer.invoke('nav-back', id),
+  search: (id) => ipcRenderer.invoke('report-search', id),
 });
 contextBridge.exposeInMainWorld('wmWin', {
   badge: (n, dataUrl) => ipcRenderer.invoke('badge-set', n, dataUrl),

@@ -65,6 +65,17 @@ module.exports = function extract() {
       });
     });
   } catch (e) {}
+  // Reminders set with "Remind me" on a client card that are due now.
+  try {
+    var R = window.WMREMIND && window.WMREMIND.dueMe ? window.WMREMIND.dueMe() : [];
+    R.forEach(function (r) {
+      out.push({
+        key: 'r:' + r.id + ':' + r.due, reminder: true, client: r.client, title: r.note || '', why: 'Reminder',
+        when: r.note ? String(r.note).slice(0, 80) : '', tier: -1, heat: 0, age: Date.parse(r.due) || 0, section: '',
+        owner: '', channel: '', card: !!cards[r.client]
+      });
+    });
+  } catch (e) {}
   out.sort(function (a, b) { return a.tier - b.tier || b.heat - a.heat || a.age - b.age || a.client.localeCompare(b.client); });
   return { at: d.subtitle ? String(d.subtitle).slice(0, 40) : '', items: out };
 };

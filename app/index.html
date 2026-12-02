@@ -235,7 +235,7 @@ var PT={
   'The two PINs do not match.':'Os dois PINs não são iguais.','That PIN is not right.':'Esse PIN não está certo.',
   'Reading the report… If this stays empty, open the report and sign in.':'Lendo o relatório… Se continuar vazio, abra o relatório e faça login.',
   'Nothing waiting on us right now.':'Nada esperando por nós agora.','Checked':'Verificado às','Undo':'Desfazer',
-  'New enquiry':'Novo pedido','Passed to you by Mark':'Passado para você pelo Mark','Passed to you by Lincoln':'Passado para você pelo Lincoln','Passed to you by Christian':'Passado para você pelo Christian','Passed to you by Alessandro':'Passado para você pelo Alessandro','Waiting too long':'Esperando há muito tempo','Urgent':'Urgente','Waiting on us':'Esperando por nós','Design needed':'Precisa de design','Promised':'Prometido',
+  'New enquiry':'Novo pedido','Reminder':'Lembrete','Passed to you by Mark':'Passado para você pelo Mark','Passed to you by Lincoln':'Passado para você pelo Lincoln','Passed to you by Christian':'Passado para você pelo Christian','Passed to you by Alessandro':'Passado para você pelo Alessandro','Waiting too long':'Esperando há muito tempo','Urgent':'Urgente','Waiting on us':'Esperando por nós','Design needed':'Precisa de design','Promised':'Prometido',
   'Collapse':'Recolher','Expand':'Expandir','Collapse the side panel':'Recolher o painel lateral','Expand the side panel':'Expandir o painel lateral','Clients that need action':'Clientes que precisam de ação',
   'Version':'Versão','Update required':'Atualização obrigatória','Update ready':'Atualização pronta','Install and restart':'Instalar e reiniciar','Try again':'Tentar de novo','Restarting…':'Reiniciando…','Downloaded':'Baixado','Downloading…':'Baixando…'
 };
@@ -308,7 +308,7 @@ function renderTasks(r){actList.textContent='';
     var w=document.createElement('span');w.className='w';w.textContent=Tw(it.why)+(it.when?' · '+Tw(it.when):'')+(it.owner&&current==='live-christian'&&it.owner!=='Christian'?' · '+it.owner:'');
     b.title=it.client+'\n'+it.why+(it.when?' ('+it.when+')':'')+(it.title?'\n'+it.title:'');
     b.append(rn,c,w);b.onclick=function(){var id=wcId(current);if(id)window.wmTasks.open(id,it.client);};li.appendChild(b);
-    if(window.wmTasks.done&&!it.handoff){var t=document.createElement('button');t.type='button';t.className='tick';t.title=LANG==='pt'?('Feito: esconder '+it.client+' até mandar mensagem de novo'):('Done: hide '+it.client+' until they message again');t.setAttribute('aria-label',LANG==='pt'?('Marcar '+it.client+' como feito'):('Mark '+it.client+' as done'));
+    if(window.wmTasks.done&&!it.handoff&&!it.reminder){var t=document.createElement('button');t.type='button';t.className='tick';t.title=LANG==='pt'?('Feito: esconder '+it.client+' até mandar mensagem de novo'):('Done: hide '+it.client+' until they message again');t.setAttribute('aria-label',LANG==='pt'?('Marcar '+it.client+' como feito'):('Mark '+it.client+' as done'));
       t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
       t.onclick=function(){markDone(it.client,li);};li.appendChild(t);}
     actList.appendChild(li);});
@@ -348,7 +348,7 @@ function alertNew(v,r){if(!r||!Array.isArray(r.items)||!user)return;
   if(!bellOn())return;
   chime();
   var pt=LANG==='pt',first=fresh[0];
-  var title=fresh.length===1?(first.handoff?(pt?'Passado para você: ':'Passed to you: '):(pt?'Precisa de ação: ':'Needs action: '))+first.client:(fresh.length+(pt?' clientes novos precisam de ação':' new clients need action'));
+  var title=fresh.length===1?(first.handoff?(pt?'Passado para você: ':'Passed to you: '):first.reminder?(pt?'Lembrete: ':'Reminder: '):(pt?'Precisa de ação: ':'Needs action: '))+first.client:(fresh.length+(pt?' clientes novos precisam de ação':' new clients need action'));
   var body=fresh.slice(0,4).map(function(i){return (fresh.length>1?i.client+' — ':'')+Tw(i.why)+(i.when?' · '+Tw(i.when):'');}).join('\n');
   try{var n=new Notification(title,{body:body,silent:true,icon:'mark.png',tag:'wm-'+v});
     n.onclick=function(){if(window.wmWin)window.wmWin.focus();show(v);setOpen(true);var id=wcId(v);if(id)window.wmTasks.open(id,first.client);n.close();};}catch(e){}}
@@ -358,6 +358,9 @@ function setBadge(n){if(!window.wmWin)return;if(!n){window.wmWin.badge(0,null);r
     window.wmWin.badge(n,c.toDataURL('image/png'));}catch(e){}}
 function loadTasksSoon(){tTimers.forEach(clearTimeout);tTimers=[1500,5000,12000].map(function(ms){return setTimeout(loadTasks,ms);});}
 if(window.wmTasks){setOpen(store('wm-act-open')!=='0');setInterval(loadTasks,60000);}
+/* Ctrl+K anywhere in the app opens the client search of the open report */
+document.addEventListener('keydown',function(e){if(!(e.ctrlKey||e.metaKey)||e.altKey||(e.key!=='k'&&e.key!=='K'))return;if(!user||!current||!/^live-/.test(current)||!window.wmNav||!window.wmNav.search)return;
+  var id=wcId(current);if(id==null)return;e.preventDefault();try{views[current].el.focus();}catch(x){}window.wmNav.search(id).catch(function(){});});
 /* ---------- Português button: translates the open report (and keeps translating new text) ---------- */
 var trTimer=0,trFail=0;
 function trView(v){if(!window.wmTr||!v||!views[v]||!isReportUrl(wvUrl(v)))return Promise.resolve(null);var id=wcId(v);if(id==null)return Promise.resolve(null);

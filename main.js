@@ -166,6 +166,7 @@ async function inReport(id, js) {
 const TAB_LAYER = '(' + require('./tab-layer.js').install.toString() + ')();';
 // Runs every 2 s on the open report: remembers where you are, and makes sure card tabs open as a layer over the card.
 ipcMain.handle('nav-capture', (_e, id) => inReport(id, TAB_LAYER + NAV_CAPTURE));
+ipcMain.handle('report-search', (_e, id) => inReport(id, '(window.__wmOpenSearch ? window.__wmOpenSearch() : false)'));
 ipcMain.handle('nav-back', async (_e, id) => !!(await inReport(id, NAV_BACK)));
 function safeNav(state) {
   return {
