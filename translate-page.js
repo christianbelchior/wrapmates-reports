@@ -25,7 +25,7 @@ module.exports = function wmTr(op, arg) {
     '#people section.by-section > details > summary', '#quest-top > * > summary', '#quest-top > * > h2',
     '.sheet h5', 'dl.kv dt',
     // Client and company names shown by the report and its add-ons
-    '.wm-co', '.wx-co-i', '.wm-ho-c', '.wm-tl-c', '.wm-tl-sr b', '.wm-tl-card b', '[data-client] > h4'
+    '.wm-co', '.wx-co-i', '.pl-n', '.wm-ho-c', '.wm-tl-c', '.wm-tl-sr b', '.wm-tl-card b', '[data-client] > h4'
   ].join(',');
   // The client card is finished by the report a moment after it opens (it reads its English headings then).
   function sheetNotReady(el) {
