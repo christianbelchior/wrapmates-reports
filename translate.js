@@ -6,10 +6,31 @@ const path = require('path');
 
 const ENDPOINT = 'https://translate.googleapis.com/translate_a/t?client=gtx&sl=en&tl=pt&dt=t';
 const MAX_CACHE = 30000;
+
+// Names and labels that must stay exactly as they are (people, mailboxes, WhatsApp lines, apps).
+const KEEP = new Set(['christian', 'mark', 'alessandro', 'wrapmates', 'wrapmates live', 'company', 'design', 'office', 'personal',
+  'leads', 'xero', 'zoom', 'whatsapp', 'gmail', 'stripe', 'meta', 'google', 'claude', 'barclays', 'natwest', 'roland', 'arlon']);
+function keep(t) {
+  const k = t.trim().toLowerCase();
+  if (KEEP.has(k)) return true;
+  if (/^[\w.+-]*@[\w.-]*$/.test(k)) return true;             // info@, artwork@, emails
+  if (/^[\w.+-]*@\S*\s+[\d/: ]+$/.test(k)) return true;      // "info@ 18:12"
+  return false;
+}
+// Put back what Google translated but must not change: the names and every word@ handle.
+function fix(orig, pt) {
+  const handles = orig.match(/[\w.+-]*@[\w.-]*/g) || [];
+  let i = 0;
+  if (handles.length) pt = pt.replace(/[^\s()"'«»,;:]*@[\w.-]*/g, (m) => (i < handles.length ? handles[i++] : m));
+  if (/\bChristian\b/.test(orig)) pt = pt.replace(/\b(?:crist[ãa]o|crist[ãa]os|cristiano)\b/gi, 'Christian');
+  if (/\bMark\b/.test(orig)) pt = pt.replace(/\bMarc(?:a|o|os)\b/g, 'Mark');
+  if (/\bAlessandro\b/.test(orig)) pt = pt.replace(/\bAlexandre\b/g, 'Alessandro');
+  return pt;
+}
 let cache = null;
 let saveTimer = null;
 
-function file() { return path.join(app.getPath('userData'), 'translations-pt.json'); }
+function file() { return path.join(app.getPath('userData'), 'translations-pt-v2.json'); } // v2: older cache had names translated
 function load() {
   if (cache) return cache;
   cache = new Map();
@@ -51,7 +72,8 @@ async function translate(texts) {
   const todo = [];
   for (const t of new Set(texts)) {
     if (typeof t !== 'string' || !t) continue;
-    if (c.has(t)) result[t] = c.get(t); else todo.push(t);
+    if (keep(t)) result[t] = t;
+    else if (c.has(t)) result[t] = c.get(t); else todo.push(t);
   }
   // Batches of at most 80 texts / ~4500 characters.
   const batches = [];
@@ -63,7 +85,7 @@ async function translate(texts) {
   if (cur.length) batches.push(cur);
   for (const b of batches) {
     const pt = await fetchBatch(b);
-    b.forEach((t, i) => { const v = pt[i] || t; c.set(t, v); result[t] = v; });
+    b.forEach((t, i) => { const v = fix(t, pt[i] || t); c.set(t, v); result[t] = v; });
   }
   if (todo.length) save();
   return result;
