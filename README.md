@@ -44,3 +44,7 @@ Desktop app (Electron) that shows the WrapMates live report pages for Mark, Chri
 
 ## 1.8.1
 - Replaces 1.8.0's separate windows: a client card tab (Reply, Notes, Media, Visual, Create, Production, Designer, Skills, Timeline, Contact, Parcels) now opens as a layer over the card, in the same window, with its content at the top and a bar with **← Back to card** (Voltar ao card), the tab's name and the client. Back to card, Esc or the app's Back button close the layer and return to the card. Ask AI keeps its own side panel.
+
+## 1.8.2
+- Locked mode for Mark: when Mark signs in, the app goes full screen, stays on top of everything and can't be minimised or closed (Alt+F4 included). It stays locked after Lock, reloads and reopening the app. Only Christian signing in with his PIN ("Not you?" → Christian) unlocks it.
+- It only locks when Christian already has a PIN on that computer (so nobody can create one to unlock it), and "Forgot PIN?" for Christian is hidden while locked. Updates can still close and reopen the app.

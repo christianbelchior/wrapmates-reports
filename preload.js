@@ -11,6 +11,9 @@ contextBridge.exposeInMainWorld('wmNav', {
   restore: (id, state) => ipcRenderer.invoke('nav-restore', id, state),
   back: (id) => ipcRenderer.invoke('nav-back', id),
 });
+contextBridge.exposeInMainWorld('wmLock', {
+  set: (on) => ipcRenderer.invoke('lock-set', !!on),
+});
 contextBridge.exposeInMainWorld('wmTr', {
   set: (id, on) => ipcRenderer.invoke('tr-set', id, !!on),
 });

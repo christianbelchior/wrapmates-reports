@@ -347,7 +347,7 @@ function openGate(forWho){appEl.inert=true;gate.hidden=false;msg.textContent='';
     document.getElementById('g-title').textContent=T(has?'Welcome back, ':'Hello, ')+PEOPLE[forWho].name;
     document.getElementById('g-sub').textContent=T(has?'Enter your PIN to open your reports.':'Choose a PIN (4 to 8 digits). You will use it every time you open the app.');
     document.getElementById('l-pin1').textContent=T(has?'PIN':'New PIN');document.getElementById('confirm-wrap').hidden=has;pin2.required=!has;
-    document.getElementById('g-forgot').hidden=!has;
+    document.getElementById('g-forgot').hidden=!has||(forWho==='christian'&&store('wm-kiosk')==='1');
     setTimeout(function(){pin1.focus();},0);}
   else{chosen=null;gPin.hidden=true;gPick.hidden=false;var pp=document.getElementById('people');pp.textContent='';
     Object.keys(PEOPLE).forEach(function(k){var b=document.createElement('button');b.type='button';var d=document.createElement('span');d.className='dot '+PEOPLE[k].dot;b.appendChild(d);
@@ -364,7 +364,12 @@ gPin.addEventListener('submit',async function(e){e.preventDefault();msg.textCont
   if(!saved){if(p!==pin2.value.trim()){msg.textContent=T('The two PINs do not match.');return;}store(key,await hash(p,chosen));}
   else if(await hash(p,chosen)!==saved){fails++;if(fails>=5){lockUntil=Date.now()+60000;fails=0;}msg.textContent=T('That PIN is not right.');pin1.value='';pin1.focus();return;}
   fails=0;signIn(chosen);});
-function signIn(who){if(user!==who){clearViews();}user=who;store('wm-user',who);buildNav();gate.hidden=true;appEl.inert=false;
+/* Locked mode: Mark's sign-in locks the app full screen; only Christian's sign-in unlocks it. */
+var LOCK_USERS={mark:1};
+function applyLock(){if(window.wmLock)window.wmLock.set(store('wm-kiosk')==='1').catch(function(){});}
+// Only locks when Christian already has a PIN on this computer, so nobody can create one to unlock it.
+function signIn(who){if(LOCK_USERS[who]&&store('wm-pin-christian'))store('wm-kiosk','1');else if(who==='christian')store('wm-kiosk',null);applyLock();
+  if(user!==who){clearViews();}user=who;store('wm-user',who);buildNav();gate.hidden=true;appEl.inert=false;
   var v=store('wm-view-'+who);if(PEOPLE[who].views.indexOf(v)<0)v=PEOPLE[who].views[0];show(v);}
 document.getElementById('lock').onclick=function(){openGate(user);};
 document.getElementById('mini-lock').onclick=function(){openGate(user);};
@@ -373,7 +378,7 @@ document.getElementById('mini-lock').onclick=function(){openGate(user);};
   var saved=store('wm-side-mini');set(saved===null?true:saved==='1');
   t.onclick=function(){set(!appEl.classList.contains('mini'));};})();
 document.getElementById('switch').onclick=function(){openGate(null);};
-(function(){var u=store('wm-user');openGate(PEOPLE[u]?u:null);})();
+(function(){var u=store('wm-user');applyLock();openGate(PEOPLE[u]?u:null);})();
 
 (function(){
   var U=window.wmUpdate;var ver=document.getElementById('ver'),chk=document.getElementById('chk');

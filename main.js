@@ -31,7 +31,30 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   mainWin = win;
   win.webContents.on('did-finish-load', () => sendState(lastState));
+  // Locked mode: the window cannot be minimised, closed (Alt+F4 included) or hidden.
+  win.on('close', (e) => { if (locked && !quitting) e.preventDefault(); });
+  win.on('minimize', () => { if (locked) setImmediate(() => { if (!win.isDestroyed()) { win.restore(); win.focus(); } }); });
+  win.on('hide', () => { if (locked) setImmediate(() => { if (!win.isDestroyed()) win.show(); }); });
+  win.on('leave-full-screen', () => { if (locked) setImmediate(() => applyLock(true)); });
 }
+
+// ---------- Locked mode (Mark's computer): full screen, on top, no minimise / close ----------
+// Turned on by the app when Mark signs in; only Christian signing in with his PIN turns it off.
+let locked = false;
+let quitting = false;
+app.on('before-quit', () => { quitting = true; }); // updates and normal quits still close the app
+function applyLock(on) {
+  locked = !!on;
+  const w = mainWin;
+  if (!w || w.isDestroyed()) return;
+  w.setMinimizable(!locked);
+  w.setClosable(!locked);
+  w.setAlwaysOnTop(locked, 'screen-saver');
+  w.setKiosk(locked);
+  if (locked) { if (w.isMinimized()) w.restore(); w.show(); w.focus(); }
+  for (const c of BrowserWindow.getAllWindows()) if (c !== w && !c.isDestroyed()) c.setAlwaysOnTop(locked, 'screen-saver');
+}
+ipcMain.handle('lock-set', (_e, on) => { applyLock(on); return locked; });
 
 // ---------- Updates ----------
 let mainWin = null;
@@ -173,6 +196,7 @@ function openViewer(contents, url) {
     webPreferences: { session: contents.session, contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   w.__viewer = true;
+  if (locked) w.setAlwaysOnTop(true, 'screen-saver');
   w.webContents.on('before-input-event', (ev, input) => { if (input.type === 'keyDown' && input.key === 'Escape') { ev.preventDefault(); w.close(); } });
   w.loadURL(url);
   return w;
