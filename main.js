@@ -201,7 +201,7 @@ function openViewer(contents, url) {
 }
 
 ipcMain.handle('reset-profile', async (_e, who) => {
-  if (!['mark', 'christian', 'alessandro'].includes(who)) return false;
+  if (!['mark', 'christian', 'alessandro', 'lincoln'].includes(who)) return false;
   await session.fromPartition('persist:claude-' + who).clearStorageData();
   return true;
 });
@@ -213,6 +213,7 @@ const REPORTS = {
   // One shared app since 9 Nov 2026 (Vc4y…), each person on their own view (#mark, #alessandro). Old pages kept allowed.
   mark: ['Vc4yAizv2Nytwv6GaqNsD6', 'RGxBZmiPZEz6eTkfYpQGBu'],
   alessandro: ['Vc4yAizv2Nytwv6GaqNsD6', 'Lo97ucJmpYc6D4Wab8qte5'],
+  lincoln: ['Vc4yAizv2Nytwv6GaqNsD6'],
   christian: ['RGxBZmiPZEz6eTkfYpQGBu', 'Vc4yAizv2Nytwv6GaqNsD6', 'Lo97ucJmpYc6D4Wab8qte5'],
 };
 const AUTH_PATHS = [/^\/login(\/|$|\?)/, /^\/logout(\/|$)/, /^\/magic-link/, /^\/api\//, /^\/oauth/, /^\/sso/, /^\/verify/, /^\/auth/, /^\/onboarding/];
@@ -321,7 +322,7 @@ app.on('second-instance', () => {
 
 app.whenReady().then(() => {
   app.setAppUserModelId('com.wrapmates.reports'); // Windows notifications show as "WrapMates Reports"
-  for (const who of ['mark', 'christian', 'alessandro']) session.fromPartition('persist:claude-' + who).setUserAgent(CHROME_UA);
+  for (const who of ['mark', 'christian', 'alessandro', 'lincoln']) session.fromPartition('persist:claude-' + who).setUserAgent(CHROME_UA);
   createWindow();
   checkNow();
   setInterval(checkNow, 30 * 60 * 1000);

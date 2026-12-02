@@ -36,7 +36,7 @@ button.nav:hover{background:#151D40}
 button.nav[aria-current="true"]{background:#1B2550;box-shadow:inset 3px 0 0 var(--orange)}
 button.nav:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
-.d-mark{background:#16A765}.d-christian{background:#FBD3E0}.d-alessandro{background:#4986E7}.d-online{background:var(--orange)}
+.d-mark{background:#16A765}.d-christian{background:#FBD3E0}.d-alessandro{background:#4986E7}.d-lincoln{background:#8E63CE}.d-online{background:var(--orange)}
 .note{margin-top:auto;color:var(--muted);font-size:11.5px;line-height:1.5;padding:12px 10px 0;border-top:1px solid var(--rule)}
 main{position:relative;background:#F5F6FA}
 iframe,webview{position:absolute;inset:0;width:100%;height:100%;border:0;background:#F5F6FA}
@@ -214,7 +214,8 @@ iframe,webview{position:absolute;inset:0;width:100%;height:100%;border:0;backgro
 <script>
 var PEOPLE={
   mark:{name:'Mark',dot:'d-mark',views:['live-mark']},
-  christian:{name:'Christian',dot:'d-christian',views:['live-mark','live-christian','live-alessandro','online']},
+  lincoln:{name:'Lincoln',dot:'d-lincoln',views:['live-lincoln']},
+  christian:{name:'Christian',dot:'d-christian',views:['live-mark','live-lincoln','live-christian','live-alessandro','online']},
   alessandro:{name:'Alessandro',dot:'d-alessandro',views:['live-alessandro']}
 };
 /* ---------- Language: one click translates everything into Portuguese ---------- */
@@ -246,8 +247,8 @@ function applyShell(){document.documentElement.lang=LANG==='pt'?'pt-BR':'en-GB';
   document.querySelectorAll('[data-th]').forEach(function(e){if(e.dataset.th==='')e.dataset.th=e.innerHTML;e.innerHTML=T(e.dataset.th);});
   document.querySelectorAll('[data-tt]').forEach(function(e){e.title=T(e.dataset.tt);});
   var pt=LANG==='pt';document.getElementById('b-pt').setAttribute('aria-pressed',String(pt));document.getElementById('b-en').setAttribute('aria-pressed',String(!pt));}
-var LABEL={'live-mark':['Mark','d-mark'],'live-christian':['Christian','d-christian'],'live-alessandro':['Alessandro','d-alessandro'],'online':['All reports','d-online']};
-var URLS={'live-mark':'https://claude.ai/artifact/Vc4yAizv2Nytwv6GaqNsD6#mark','live-christian':'https://claude.ai/artifact/Vc4yAizv2Nytwv6GaqNsD6#christian','live-alessandro':'https://claude.ai/artifact/Vc4yAizv2Nytwv6GaqNsD6#alessandro','online':'https://claude.ai/code/artifacts'};
+var LABEL={'live-mark':['Mark','d-mark'],'live-lincoln':['Lincoln','d-lincoln'],'live-christian':['Christian','d-christian'],'live-alessandro':['Alessandro','d-alessandro'],'online':['All reports','d-online']};
+var URLS={'live-mark':'https://claude.ai/artifact/Vc4yAizv2Nytwv6GaqNsD6#mark','live-lincoln':'https://claude.ai/artifact/Vc4yAizv2Nytwv6GaqNsD6#lincoln','live-christian':'https://claude.ai/artifact/Vc4yAizv2Nytwv6GaqNsD6#christian','live-alessandro':'https://claude.ai/artifact/Vc4yAizv2Nytwv6GaqNsD6#alessandro','online':'https://claude.ai/code/artifacts'};
 var HOUR=60*60*1000,views={},current=null,user=null;
 var wrap=document.getElementById('online-wrap'),urlEl=document.getElementById('b-url'),appEl=document.querySelector('.app'),ghint=document.getElementById('ghint');
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
@@ -408,7 +409,7 @@ gPin.addEventListener('submit',async function(e){e.preventDefault();msg.textCont
   else if(await hash(p,chosen)!==saved){fails++;if(fails>=5){lockUntil=Date.now()+60000;fails=0;}msg.textContent=T('That PIN is not right.');pin1.value='';pin1.focus();return;}
   fails=0;signIn(chosen);});
 /* Locked mode: Mark's sign-in locks the app full screen; only Christian's sign-in unlocks it. */
-var LOCK_USERS={mark:1};
+var LOCK_USERS={mark:1,lincoln:1};
 function applyLock(){if(window.wmLock)window.wmLock.set(store('wm-kiosk')==='1').catch(function(){});paintLock();}
 // Shows on screen whether this computer is locked, and why not when it should be.
 function paintLock(){var el=document.getElementById('lockst'),pt=LANG==='pt';if(!el)return;
