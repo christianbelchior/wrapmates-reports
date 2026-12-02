@@ -1,13 +1,14 @@
 {
   "name": "wrapmates-reports",
   "productName": "WrapMates Reports",
-  "version": "1.9.3",
+  "version": "1.9.4",
   "description": "WrapMates management reports in their own window",
   "author": "WrapMates",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win --x64 --publish always"
+    "dist": "electron-builder --win --x64 --publish always",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "electron-updater": "6.8.9"

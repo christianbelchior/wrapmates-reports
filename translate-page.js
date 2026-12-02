@@ -155,6 +155,14 @@ module.exports = function wmTr(op, arg) {
       v.split(/\s*[()|·•,\/;]\s*|\s+[-–—]\s+/).forEach(function (x) { x = x.trim(); if (x.length >= 2 && x !== v && /[A-Z]/.test(x)) set[x] = 1; });
     }
     document.querySelectorAll('[data-client]').forEach(function (e) { add(e.dataset.client); });
+    // The open client panel: its name (aria-label "Client details: X") and its title, even when the
+    // client is not in any list yet ("Company not known yet").
+    document.querySelectorAll('.sheet').forEach(function (sh) {
+      var l = sh.getAttribute('aria-label') || '';
+      if (l.indexOf('Client details: ') === 0) add(l.slice(16));
+      var h = sh.querySelector('.wx-hero h1, .wx-hero h2, .wx-hero h3, .sheet-h h1, .sheet-h h2, .sheet-h h3');
+      if (h) add(window.__wmTrText ? window.__wmTrText(h) : h.textContent);
+    });
     // Company names saved by the team (the "companies" list behind the · Company label on the cards)
     try {
       var co = JSON.parse(localStorage.getItem('wm-co') || '{}') || {};
@@ -166,8 +174,8 @@ module.exports = function wmTr(op, arg) {
         });
       });
     } catch (e) {}
-    ['report-data', 'report-data-mark', 'report-data-alessandro'].forEach(function (id) {
-    var el = document.getElementById(id);
+    // Every person's report data (report-data, -mark, -alessandro, -lincoln and anyone added later).
+    document.querySelectorAll('[id^="report-data"]').forEach(function (el) {
     if (el) {
       try {
         (function dig(o, depth) {

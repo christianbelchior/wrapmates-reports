@@ -53,6 +53,9 @@ Desktop app (Electron) that shows the WrapMates live report pages for Mark, Chri
 - **Alerts for new clients**: when a new client appears in "Needs action", a sound plays and a Windows notification shows (click it to open the client); the taskbar icon shows how many clients need action and flashes. The bell next to "Needs action" turns the sound and notification off/on.
 - **Locked mode** (Mark): the app stays maximised and can't be minimised or closed, but is no longer on top of everything: other programs open in front of it and the taskbar stays visible.
 
+## 1.9.4
+- Portuguese: client names in Lincoln's report (and any person added later) are never translated (e.g. "Amigo Food" no longer becomes "Comida Amigo"). Names are now read from every person's report data, and the open client panel's name and title are always protected, even when the company is not known yet. Older saved translations that changed a name are translated again.
+
 ## 1.9.3
 - Portuguese: company names are never translated (e.g. "Amigos Food" no longer becomes "Comida amigo"). Names now also come from Mark's and Alessandro's lists and the saved company names, "Ltd" / brackets are ignored when matching, and older saved translations that changed a name are translated again.
 - Locked mode: the window is checked twice a second and brought back if it was minimised in a way that sends no event (taskbar, Windows+M, Windows+D, Alt+Space).
