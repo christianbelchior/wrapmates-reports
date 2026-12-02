@@ -27,3 +27,9 @@ Desktop app (Electron) that shows the WrapMates live report pages for Mark, Chri
 ## 1.7.0
 - Two flags in the top bar: the **Brazil flag** translates the open report into Portuguese in one click (and keeps translating new text as you open cards, sections and searches); the **England flag** puts everything back in English. The app's own panel, sign-in and update screens switch too. The chosen flag has an orange frame, and the choice is remembered.
 - Translation uses Google Translate; each text is translated once and cached on the computer. Codes, emails, links, prices and numbers are left as they are. Back and reloads still keep your place while Portuguese is on.
+
+## 1.7.1
+- Portuguese no longer breaks the client card (the name showed one letter per line): the name column keeps its width, and a card is translated only after the report has finished building it.
+- Names and labels stay as they are: Christian, Mark, Alessandro, info@, artwork@, Company, Design, Leads, Xero… (old cached translations are discarded).
+- Parts of the report that its own code reads or rewrites by their English text (pins, promised chips, Update now, section headings, progress bar) are left in English so they keep working.
+- The app's own screen no longer shifts up with the longer Portuguese texts.

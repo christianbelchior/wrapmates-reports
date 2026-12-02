@@ -18,6 +18,28 @@ module.exports = function wmTr(op, arg) {
     };
   }
   var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1, PRE: 1, KBD: 1, SVG: 1, svg: 1, TEMPLATE: 1 };
+  // Parts of the report that its own code reads or rewrites by their English text: never touch them.
+  var KEEP_SEL = [
+    '.wm-pin-b', '.tag.wm-prom', '.wl-chip.wm-prom', 'button[data-wmclose]', '.dcx-badge', '.pcx-badge', '.v18-live', '.wl-w',
+    '#pbnow', '#pbtray', '.mast .scn-l', '.wx-pills', '.heat-row',
+    '#people section.by-section > details > summary', '#quest-top > * > summary', '#quest-top > * > h2',
+    '.sheet h5', 'dl.kv dt'
+  ].join(',');
+  // The client card is finished by the report a moment after it opens (it reads its English headings then).
+  function sheetNotReady(el) {
+    var sh = el.closest && el.closest('.sheet');
+    if (!sh) return false;
+    if (sh.classList.contains('wx') || sh.querySelector('.sheet-p.wx, .wx-hero') || sh.closest('.wx')) return false;
+    T.deferred = true;
+    return true;
+  }
+  // Longer Portuguese labels must not squeeze the client name into one letter per line.
+  if (!document.getElementById('wm-tr-css')) {
+    var css = document.createElement('style');
+    css.id = 'wm-tr-css';
+    css.textContent = '.wx .sheet-h .wx-hero{grid-template-columns:minmax(260px,1fr) minmax(0,max-content)!important}.wx-hero>.wx-pills{max-width:45%}';
+    (document.head || document.documentElement).appendChild(css);
+  }
   var ATTRS = ['placeholder', 'title']; // not aria-label: Back / reload read it to find the open card
   function key(s) { return String(s).replace(/\s+/g, ' ').trim(); }
   function worth(k) {
@@ -28,6 +50,9 @@ module.exports = function wmTr(op, arg) {
     return true;
   }
   function blocked(el) {
+    if (!el || el.nodeType !== 1) return false;
+    try { if (el.closest(KEEP_SEL)) return true; } catch (e) {}
+    if (sheetNotReady(el)) return true;
     for (var e = el; e && e.nodeType === 1; e = e.parentNode) {
       if (SKIP[e.nodeName]) return true;
       if (e.isContentEditable) return true;
@@ -105,7 +130,8 @@ module.exports = function wmTr(op, arg) {
   }
   if (op === 'scan') {
     // First time (or after 'off'): read the whole page. After that the observer keeps up with changes.
-    if (!T.on || !T.obs) { T.on = true; watch(); walk(document.body); }
+    // Also re-read the page when a client card was skipped because it was still being built.
+    if (!T.on || !T.obs || T.deferred) { T.deferred = false; T.on = true; watch(); walk(document.body); }
     return pending();
   }
   if (op === 'apply') {
@@ -124,6 +150,7 @@ module.exports = function wmTr(op, arg) {
       if (T.titleOrig && document.title === T.titleCur) document.title = T.titleOrig;
     } finally { T.busy = false; }
     T.orig = new Map(); T.cur = new WeakMap(); T.attrs = new Map(); T.pend = {};
+    var st = document.getElementById('wm-tr-css'); if (st) st.remove();
     return [];
   }
   return null;
