@@ -52,3 +52,7 @@ Desktop app (Electron) that shows the WrapMates live report pages for Mark, Chri
 ## 1.9.0
 - **Alerts for new clients**: when a new client appears in "Needs action", a sound plays and a Windows notification shows (click it to open the client); the taskbar icon shows how many clients need action and flashes. The bell next to "Needs action" turns the sound and notification off/on.
 - **Locked mode** (Mark): the app stays maximised and can't be minimised or closed, but is no longer on top of everything: other programs open in front of it and the taskbar stays visible.
+
+## 1.9.1
+- Only one copy of the app runs at a time: opening it again brings the open window to the front. (A second copy could not read the saved PINs and settings, so it did not lock.)
+- When Mark is signed in, the side panel shows whether the computer is locked ("Locked") or, if not, why: Christian needs to sign in on that computer once to create his PIN, then Mark signs in again.

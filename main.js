@@ -309,6 +309,16 @@ app.on('web-contents-created', (_e, contents) => {
   }
 });
 
+// Only one copy of the app at a time: a second copy cannot read the saved PINs and settings
+// (so it would not lock). Opening the app again just brings the open window to the front.
+if (!app.requestSingleInstanceLock()) app.exit(0);
+app.on('second-instance', () => {
+  if (!mainWin || mainWin.isDestroyed()) return;
+  if (mainWin.isMinimized()) mainWin.restore();
+  mainWin.show();
+  mainWin.focus();
+});
+
 app.whenReady().then(() => {
   app.setAppUserModelId('com.wrapmates.reports'); // Windows notifications show as "WrapMates Reports"
   for (const who of ['mark', 'christian', 'alessandro']) session.fromPartition('persist:claude-' + who).setUserAgent(CHROME_UA);
