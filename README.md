@@ -41,3 +41,6 @@ Desktop app (Electron) that shows the WrapMates live report pages for Mark, Chri
 ## 1.8.0
 - The tabs of a client card (Reply, Notes, Media, Visual, Create, Production, Designer, Skills, Timeline, Contact, Parcels, Ask AI) now open in their own window, already on that client and that tab, with the card filling the window and the tab's content at the top: no more scrolling down the card. The report behind stays exactly where it was.
 - The window is titled with the client and the tab; Esc or the card's Close closes it. With Portuguese on, the new window is translated too.
+
+## 1.8.1
+- Replaces 1.8.0's separate windows: a client card tab (Reply, Notes, Media, Visual, Create, Production, Designer, Skills, Timeline, Contact, Parcels) now opens as a layer over the card, in the same window, with its content at the top and a bar with **← Back to card** (Voltar ao card), the tab's name and the client. Back to card, Esc or the app's Back button close the layer and return to the card. Ask AI keeps its own side panel.

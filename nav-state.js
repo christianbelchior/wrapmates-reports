@@ -73,6 +73,7 @@ module.exports.back = function back() {
   if (help) { help.remove(); return true; }
   var lb = document.getElementById('lb');
   if (lb && !lb.hidden) { var lc = document.getElementById('lb-close'); if (lc) { lc.click(); return true; } }
+  if (window.__wmLayerClose && window.__wmLayerClose()) return true; // a tab layer over the card
   var x = document.querySelector('.sheet .sheet-x');
   if (x) { x.click(); return true; }
   var bk = document.querySelector('#wm-bar .wm-back');
