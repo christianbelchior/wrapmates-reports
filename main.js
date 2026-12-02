@@ -110,9 +110,11 @@ ipcMain.handle('tr-set', async (_e, id, on) => {
       try { need = await f.executeJavaScript(trCall('scan')); } catch { continue; }
       if (!Array.isArray(need)) continue;
       found = true;
+      let names = [];
+      try { names = (await f.executeJavaScript(trCall('names'))) || []; } catch {}
       // A few rounds: applying translations can reveal more text (e.g. a card that finishes building).
       for (let round = 0; round < 4 && need.length; round++) {
-        const map = await translate(need.map(String).slice(0, 400));
+        const map = await translate(need.map(String).slice(0, 400), names);
         need = await f.executeJavaScript(trCall('apply', map));
         if (!Array.isArray(need)) break;
       }

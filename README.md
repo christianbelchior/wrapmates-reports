@@ -33,3 +33,7 @@ Desktop app (Electron) that shows the WrapMates live report pages for Mark, Chri
 - Names and labels stay as they are: Christian, Mark, Alessandro, info@, artwork@, Company, Design, Leads, Xero… (old cached translations are discarded).
 - Parts of the report that its own code reads or rewrites by their English text (pins, promised chips, Update now, section headings, progress bar) are left in English so they keep working.
 - The app's own screen no longer shifts up with the longer Portuguese texts.
+
+## 1.7.2
+- Proper names are never translated: every client, person and company name in the report (and each part of names like "OTHM (Lincoln Madzinga)" or "Rose Bakery – Jane Doe"), capitalised names inside sentences ("Peter Jones", "Smith Plumbing Ltd"), acronyms (OTHM, BMW) and the team / app names. They are sent to Google marked "do not translate", so the sentence around them still reads naturally.
+- Trade words fixed: wrap → envelopamento, frosting → jateamento (Google said "envoltório" and "glacê").

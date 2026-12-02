@@ -140,6 +140,32 @@ module.exports = function wmTr(op, arg) {
     if (T.on) walk(document.body);
     return pending();
   }
+  if (op === 'names') {
+    // Client, person and company names in this report, so they are never translated.
+    var set = {};
+    function add(v) {
+      v = key(v || '');
+      if (v.length < 2 || v.length > 120 || !/[A-Za-z]/.test(v)) return;
+      set[v] = 1;
+      v.split(/\s*[()|·•,\/;]\s*|\s+[-–—]\s+/).forEach(function (x) { x = x.trim(); if (x.length >= 2 && x !== v && /[A-Z]/.test(x)) set[x] = 1; });
+    }
+    document.querySelectorAll('[data-client]').forEach(function (e) { add(e.dataset.client); });
+    var el = document.getElementById('report-data');
+    if (el) {
+      try {
+        (function dig(o, depth) {
+          if (!o || typeof o !== 'object' || depth > 8) return;
+          if (Array.isArray(o)) { o.forEach(function (x) { dig(x, depth + 1); }); return; }
+          for (var k in o) {
+            var v = o[k];
+            if (typeof v === 'string' && /^(client|name|company|contact|customer|business|owner|person|who|from|to)$/i.test(k)) add(v);
+            else if (v && typeof v === 'object') dig(v, depth + 1);
+          }
+        })(JSON.parse(el.textContent), 0);
+      } catch (e) {}
+    }
+    return Object.keys(set).slice(0, 4000);
+  }
   if (op === 'off') {
     T.on = false;
     if (T.obs) { T.obs.disconnect(); T.obs = null; }
