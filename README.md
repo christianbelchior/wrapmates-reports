@@ -48,3 +48,8 @@ Desktop app (Electron) that shows the WrapMates live report pages for Mark, Chri
 ## 1.8.2
 - Locked mode for Mark: when Mark signs in, the app goes full screen, stays on top of everything and can't be minimised or closed (Alt+F4 included). It stays locked after Lock, reloads and reopening the app. Only Christian signing in with his PIN ("Not you?" → Christian) unlocks it.
 - It only locks when Christian already has a PIN on that computer (so nobody can create one to unlock it), and "Forgot PIN?" for Christian is hidden while locked. Updates can still close and reopen the app.
+
+## 1.9.0
+- **WhatsApp and Email inside the app**: WhatsApp and email links in the report (wa.me, WhatsApp, mailto, Gmail) open in a layer inside the app instead of the browser, already on that chat / a new email to that address. Two buttons in the side panel (Messages → WhatsApp, Email) open them directly; **← Back to report** returns. Each person signs in once (WhatsApp Web QR code, Gmail) and stays signed in on that computer. The layer only shows WhatsApp Web and Google; other links still open in the browser.
+- **Alerts for new clients**: when a new client appears in "Needs action", a sound plays and a Windows notification shows (click it to open the client); the taskbar icon shows how many clients need action and flashes. The bell next to "Needs action" turns the sound and notification off/on.
+- **Locked mode** (Mark): the app stays maximised and can't be minimised or closed, but is no longer on top of everything: other programs open in front of it and the taskbar stays visible.

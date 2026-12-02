@@ -11,6 +11,14 @@ contextBridge.exposeInMainWorld('wmNav', {
   restore: (id, state) => ipcRenderer.invoke('nav-restore', id, state),
   back: (id) => ipcRenderer.invoke('nav-back', id),
 });
+contextBridge.exposeInMainWorld('wmExt', {
+  onOpen: (fn) => ipcRenderer.on('open-inside', (_e, x) => fn(x)),
+});
+contextBridge.exposeInMainWorld('wmWin', {
+  badge: (n, dataUrl) => ipcRenderer.invoke('badge-set', n, dataUrl),
+  attention: () => ipcRenderer.invoke('attention'),
+  focus: () => ipcRenderer.invoke('win-focus'),
+});
 contextBridge.exposeInMainWorld('wmLock', {
   set: (on) => ipcRenderer.invoke('lock-set', !!on),
 });
