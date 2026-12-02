@@ -11,6 +11,9 @@ contextBridge.exposeInMainWorld('wmNav', {
   restore: (id, state) => ipcRenderer.invoke('nav-restore', id, state),
   back: (id) => ipcRenderer.invoke('nav-back', id),
 });
+contextBridge.exposeInMainWorld('wmTr', {
+  set: (id, on) => ipcRenderer.invoke('tr-set', id, !!on),
+});
 contextBridge.exposeInMainWorld('wmTasks', {
   get: (id) => ipcRenderer.invoke('tasks-get', id),
   open: (id, client) => ipcRenderer.invoke('tasks-open', id, client),

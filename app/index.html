@@ -58,7 +58,10 @@ iframe,webview{position:absolute;inset:0;width:100%;height:100%;border:0;backgro
 .bar button{all:unset;cursor:pointer;color:var(--txt);padding:5px 10px;border-radius:6px;font-size:13px}
 .bar button:hover{background:#1B2550}
 .bar button:focus-visible{outline:2px solid var(--orange)}
-.bar span{color:var(--muted);font-size:12px;margin-left:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:50%}
+.bar #b-lang{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule)}
+.bar #b-lang svg{width:15px;height:15px;color:var(--orange)}
+.bar #b-lang[aria-pressed="true"]{background:#1B2550;border-color:var(--orange)}
+#b-url{color:var(--muted);font-size:12px;margin-left:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:50%}
 #online-wrap webview{top:40px;height:calc(100% - 40px)}
 
 .who{display:flex;align-items:center;gap:8px;padding:10px 10px 0;font-size:12.5px;color:var(--txt)}
@@ -123,34 +126,35 @@ iframe,webview{position:absolute;inset:0;width:100%;height:100%;border:0;backgro
 <body>
 <div class="app" inert>
   <aside>
-    <div class="brand"><img class="mk" src="mark.png" alt=""><div><b>WrapMates</b><small>Reports</small></div><button type="button" class="sbtn" id="side-tgl" aria-label="Collapse the side panel" title="Collapse">&#171;</button></div>
-    <div class="grp">Live · refreshed every hour</div>
+    <div class="brand"><img class="mk" src="mark.png" alt=""><div><b>WrapMates</b><small data-t>Reports</small></div><button type="button" class="sbtn" id="side-tgl" aria-label="Collapse the side panel" title="Collapse">&#171;</button></div>
+    <div class="grp" data-t>Live · refreshed every hour</div>
     <div id="navlist"></div>
     <div class="act" id="act" hidden>
       <button type="button" class="act-btn" id="act-btn" aria-expanded="false" aria-controls="act-list" title="Clients that need action">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-        <span class="lbl">Needs action</span><span class="n zero" id="act-n">–</span><span class="chev" aria-hidden="true">&#9660;</span>
+        <span class="lbl" data-t>Needs action</span><span class="n zero" id="act-n">–</span><span class="chev" aria-hidden="true">&#9660;</span>
       </button>
       <ol class="act-list" id="act-list" aria-label="Clients that need action, most urgent first"></ol>
       <div class="act-foot" id="act-foot"></div>
     </div>
-    <div class="note">Your report reloads by itself every hour. Sign in to Claude once with your own email inside the app; it remembers you. Email and WhatsApp links open in your normal browser.</div>
-    <div class="who"><span class="dot" id="who-dot"></span><span id="who-name"></span><button type="button" id="lock">Lock</button><button type="button" id="switch">Switch user</button></div>
-    <div class="ver"><span id="ver">Version …</span><button type="button" id="chk">Check for updates</button></div>
+    <div class="note" data-t>Your report reloads by itself every hour. Sign in to Claude once with your own email inside the app; it remembers you. Email and WhatsApp links open in your normal browser.</div>
+    <div class="who"><span class="dot" id="who-dot"></span><span id="who-name"></span><button type="button" id="lock" data-t>Lock</button><button type="button" id="switch" data-t>Switch user</button></div>
+    <div class="ver"><span id="ver">Version …</span><button type="button" id="chk" data-t>Check for updates</button></div>
     <div class="mini-who"><span class="dot" id="mini-dot"></span><button type="button" class="sbtn" id="mini-lock" title="Lock" aria-label="Lock">&#128274;&#xFE0E;</button></div>
   </aside>
   <main>
     <div id="online-wrap">
       <div class="bar">
-        <button id="b-back" title="Back">&#8592; Back</button>
-        <button id="b-reload" title="Reload now">Reload now</button>
+        <button id="b-back" title="Back" data-tt="Back">&#8592; <span data-t>Back</span></button>
+        <button id="b-reload" title="Reload now" data-tt="Reload now" data-t>Reload now</button>
+        <button id="b-lang" type="button" aria-pressed="false" title="Translate everything into Portuguese"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span id="b-lang-l">Português</span></button>
         <span id="b-url"></span>
       </div>
       <div class="ghint" id="ghint" hidden>
         <div class="box">
-          <h2>Use email to sign in</h2>
-          <p>Google does not allow its sign-in inside desktop apps. On the Claude sign-in page, type your email address and choose <b>Continue with email</b>, then enter the code Claude sends you.</p>
-          <button type="button" id="ghint-ok">Back to sign-in</button>
+          <h2 data-t>Use email to sign in</h2>
+          <p data-th>Google does not allow its sign-in inside desktop apps. On the Claude sign-in page, type your email address and choose <b>Continue with email</b>, then enter the code Claude sends you.</p>
+          <button type="button" id="ghint-ok" data-t>Back to sign-in</button>
         </div>
       </div>
     </div>
@@ -161,8 +165,8 @@ iframe,webview{position:absolute;inset:0;width:100%;height:100%;border:0;backgro
   <div class="box">
     <img class="logo" src="mark.png" alt="">
     <div id="g-pick">
-      <h1>Who is using WrapMates Reports?</h1>
-      <p>Choose your name. You will set your own PIN the first time.</p>
+      <h1 data-t>Who is using WrapMates Reports?</h1>
+      <p data-t>Choose your name. You will set your own PIN the first time.</p>
       <div class="people" id="people"></div>
     </div>
     <form id="g-pin" hidden autocomplete="off">
@@ -170,9 +174,9 @@ iframe,webview{position:absolute;inset:0;width:100%;height:100%;border:0;backgro
       <p id="g-sub"></p>
       <label for="pin1" id="l-pin1">PIN</label>
       <input id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" required>
-      <div id="confirm-wrap" hidden><label for="pin2">Type the PIN again</label><input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8"></div>
+      <div id="confirm-wrap" hidden><label for="pin2" data-t>Type the PIN again</label><input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8"></div>
       <div class="msg" id="g-msg" role="alert"></div>
-      <div class="row"><button class="go" type="submit" id="g-go">Continue</button><button class="link" type="button" id="g-back">Not you?</button><button class="link" type="button" id="g-forgot">Forgot PIN?</button></div>
+      <div class="row"><button class="go" type="submit" id="g-go" data-t>Continue</button><button class="link" type="button" id="g-back" data-t>Not you?</button><button class="link" type="button" id="g-forgot" data-t>Forgot PIN?</button></div>
     </form>
   </div>
 </div>
@@ -193,6 +197,37 @@ var PEOPLE={
   christian:{name:'Christian',dot:'d-christian',views:['live-mark','live-christian','live-alessandro','online']},
   alessandro:{name:'Alessandro',dot:'d-alessandro',views:['live-alessandro']}
 };
+/* ---------- Language: one click translates everything into Portuguese ---------- */
+var PT={
+  'Reports':'Relatórios','Live · refreshed every hour':'Ao vivo · atualizado a cada hora','Needs action':'Precisa de ação',
+  'Your report reloads by itself every hour. Sign in to Claude once with your own email inside the app; it remembers you. Email and WhatsApp links open in your normal browser.':'Seu relatório recarrega sozinho a cada hora. Entre no Claude uma vez com o seu próprio email dentro do app; ele lembra de você. Links de email e WhatsApp abrem no seu navegador normal.',
+  'Lock':'Bloquear','Switch user':'Trocar','Check for updates':'Procurar atualizações','Checking…':'Procurando…','Up to date':'Atualizado','Could not check':'Não foi possível verificar',
+  'Back':'Voltar','Reload now':'Recarregar agora','Loading…':'Carregando…','Updated':'Atualizado às','refreshes every hour':'atualiza a cada hora',
+  'Use email to sign in':'Use o email para entrar',
+  'Google does not allow its sign-in inside desktop apps. On the Claude sign-in page, type your email address and choose <b>Continue with email</b>, then enter the code Claude sends you.':'O Google não permite o login dele dentro de apps de computador. Na página de login do Claude, digite o seu email e escolha <b>Continue with email</b>; depois digite o código que o Claude enviar.',
+  'Back to sign-in':'Voltar ao login','Who is using WrapMates Reports?':'Quem está usando o WrapMates Reports?','Choose your name. You will set your own PIN the first time.':'Escolha o seu nome. Na primeira vez você cria o seu próprio PIN.',
+  'Type the PIN again':'Digite o PIN de novo','Continue':'Continuar','Not you?':'Não é você?','Forgot PIN?':'Esqueceu o PIN?',
+  'Welcome back, ':'Bem-vindo de volta, ','Hello, ':'Olá, ','Enter your PIN to open your reports.':'Digite o seu PIN para abrir os seus relatórios.',
+  'Choose a PIN (4 to 8 digits). You will use it every time you open the app.':'Escolha um PIN (4 a 8 dígitos). Você vai usá-lo toda vez que abrir o app.',
+  'PIN':'PIN','New PIN':'Novo PIN','all reports':'todos os relatórios','own report':'próprio relatório','All reports':'Todos os relatórios',
+  'Too many attempts. Try again in a minute.':'Tentativas demais. Tente de novo em um minuto.','The PIN must be 4 to 8 digits.':'O PIN precisa ter de 4 a 8 dígitos.',
+  'The two PINs do not match.':'Os dois PINs não são iguais.','That PIN is not right.':'Esse PIN não está certo.',
+  'Reading the report… If this stays empty, open the report and sign in.':'Lendo o relatório… Se continuar vazio, abra o relatório e faça login.',
+  'Nothing waiting on us right now.':'Nada esperando por nós agora.','Checked':'Verificado às','Undo':'Desfazer',
+  'New enquiry':'Novo pedido','Waiting too long':'Esperando há muito tempo','Urgent':'Urgente','Waiting on us':'Esperando por nós','Design needed':'Precisa de design','Promised':'Prometido',
+  'Collapse':'Recolher','Expand':'Expandir','Collapse the side panel':'Recolher o painel lateral','Expand the side panel':'Expandir o painel lateral','Clients that need action':'Clientes que precisam de ação',
+  'Version':'Versão','Update required':'Atualização obrigatória','Update ready':'Atualização pronta','Install and restart':'Instalar e reiniciar','Try again':'Tentar de novo','Restarting…':'Reiniciando…','Downloaded':'Baixado','Downloading…':'Baixando…'
+};
+var LANG=(function(){try{return localStorage.getItem('wm-lang')==='pt'?'pt':'en';}catch(e){return 'en';}})();
+function T(s){return LANG==='pt'&&Object.prototype.hasOwnProperty.call(PT,s)?PT[s]:s;}
+function Tw(s){if(LANG!=='pt'||!s)return s;s=T(s);return s.replace(/^since\b/i,'desde').replace(/\btoday\b/i,'hoje').replace(/\byesterday\b/i,'ontem');}
+function applyShell(){document.documentElement.lang=LANG==='pt'?'pt-BR':'en-GB';
+  document.querySelectorAll('[data-t]').forEach(function(e){if(e.dataset.t==='')e.dataset.t=e.textContent;e.textContent=T(e.dataset.t);});
+  document.querySelectorAll('[data-th]').forEach(function(e){if(e.dataset.th==='')e.dataset.th=e.innerHTML;e.innerHTML=T(e.dataset.th);});
+  document.querySelectorAll('[data-tt]').forEach(function(e){e.title=T(e.dataset.tt);});
+  var b=document.getElementById('b-lang'),pt=LANG==='pt';b.setAttribute('aria-pressed',String(pt));
+  document.getElementById('b-lang-l').textContent=pt?'English':'Português';
+  b.title=pt?'Voltar tudo para o inglês':'Translate everything into Portuguese (traduzir tudo para português)';}
 var LABEL={'live-mark':['Mark','d-mark'],'live-christian':['Christian','d-christian'],'live-alessandro':['Alessandro','d-alessandro'],'online':['All reports','d-online']};
 var URLS={'live-mark':'https://claude.ai/artifact/Vc4yAizv2Nytwv6GaqNsD6#mark','live-christian':'https://claude.ai/artifact/Vc4yAizv2Nytwv6GaqNsD6#christian','live-alessandro':'https://claude.ai/artifact/Vc4yAizv2Nytwv6GaqNsD6#alessandro','online':'https://claude.ai/code/artifacts'};
 var HOUR=60*60*1000,views={},current=null,user=null;
@@ -204,10 +239,11 @@ async function hash(pin,who){var salt=store('wm-salt-'+who);if(!salt){var a=new 
 
 /* ---------- views (each person has their own Claude sign-in) ---------- */
 function clearViews(){Object.keys(views).forEach(function(v){views[v].el.remove();});views={};current=null;}
-function stamp(v){views[v].at=new Date();if(current===v)urlEl.textContent='Updated '+hhmm(views[v].at)+' · refreshes every hour';}
+function updatedText(at){return at?(T('Updated')+' '+hhmm(at)+' · '+T('refreshes every hour')):T('Loading…');}
+function stamp(v){views[v].at=new Date();if(current===v)urlEl.textContent=updatedText(views[v].at);}
 function ensureWv(v){if(views[v])return views[v].el;var wv=document.createElement('webview');wv.setAttribute('partition','persist:claude-'+user);wv.setAttribute('allowpopups','');wv.src=URLS[v];wv.hidden=true;wrap.appendChild(wv);
   views[v]={el:wv,at:null};
-  wv.addEventListener('did-finish-load',function(){stamp(v);if(current===v)loadTasksSoon();restoreSoon(v);});
+  wv.addEventListener('did-finish-load',function(){stamp(v);if(current===v)loadTasksSoon();restoreSoon(v);if(current===v)trSoon();});
   wv.addEventListener('did-navigate',function(e){if(/^https:\/\/accounts\.google\.com\//.test(e.url)&&current===v){ghint.hidden=false;}});
   return wv;}
 document.getElementById('ghint-ok').onclick=function(){ghint.hidden=true;var w=views[current];if(w){if(w.el.canGoBack())w.el.goBack();else w.el.loadURL(URLS[current]);}};
@@ -234,7 +270,7 @@ document.getElementById('b-reload').onclick=function(){if(current)reloadView(cur
 function show(v){if(!user||PEOPLE[user].views.indexOf(v)<0)return;ghint.hidden=true;
   document.querySelectorAll('button.nav').forEach(function(n){n.setAttribute('aria-current',String(n.dataset.view===v));});
   ensureWv(v);Object.keys(views).forEach(function(k){views[k].el.hidden=k!==v;});current=v;
-  var at=views[v].at;urlEl.textContent=at?('Updated '+hhmm(at)+' · refreshes every hour'):'Loading…';store('wm-view-'+user,v);
+  urlEl.textContent=updatedText(views[v].at);store('wm-view-'+user,v);trSoon();
   if(window.wmTasks){act.hidden=!/^live-/.test(v);renderTasks(TASKS[v]||null);loadTasksSoon();}}
 
 /* ---------- Needs action dropdown: clients from the open report, most urgent first ---------- */
@@ -243,39 +279,58 @@ function wcId(v){try{var w=views[v]&&views[v].el;return w?w.getWebContentsId():n
 function setOpen(on){act.classList.toggle('open',on);actBtn.setAttribute('aria-expanded',String(on));store('wm-act-open',on?'1':'0');}
 actBtn.onclick=function(){if(appEl.classList.contains('mini')){document.getElementById('side-tgl').click();setOpen(true);}else setOpen(!act.classList.contains('open'));loadTasks();};
 function renderTasks(r){actList.textContent='';
-  if(!r){actN.textContent='–';actN.className='n zero';actFoot.textContent='';var e=document.createElement('li');e.className='act-empty';e.textContent='Reading the report… If this stays empty, open the report and sign in.';actList.appendChild(e);return;}
-  var L=r.items||[];actN.textContent=String(L.length);actN.className='n'+(L.length?'':' zero');actBtn.title=L.length+' client'+(L.length===1?'':'s')+' need action';
-  if(!L.length){var z=document.createElement('li');z.className='act-empty';z.textContent='Nothing waiting on us right now.';actList.appendChild(z);}
+  if(!r){actN.textContent='–';actN.className='n zero';actFoot.textContent='';var e=document.createElement('li');e.className='act-empty';e.textContent=T('Reading the report… If this stays empty, open the report and sign in.');actList.appendChild(e);return;}
+  var L=r.items||[];actN.textContent=String(L.length);actN.className='n'+(L.length?'':' zero');actBtn.title=LANG==='pt'?(L.length+(L.length===1?' cliente precisa':' clientes precisam')+' de ação'):(L.length+' client'+(L.length===1?'':'s')+' need action');
+  if(!L.length){var z=document.createElement('li');z.className='act-empty';z.textContent=T('Nothing waiting on us right now.');actList.appendChild(z);}
   L.forEach(function(it,i){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='main p'+it.tier;
     var rn=document.createElement('span');rn.className='r';rn.textContent=String(i+1);
     var c=document.createElement('span');c.className='c';c.textContent=it.client;
-    var w=document.createElement('span');w.className='w';w.textContent=it.why+(it.when?' · '+it.when:'')+(it.owner&&current==='live-christian'&&it.owner!=='Christian'?' · '+it.owner:'');
+    var w=document.createElement('span');w.className='w';w.textContent=Tw(it.why)+(it.when?' · '+Tw(it.when):'')+(it.owner&&current==='live-christian'&&it.owner!=='Christian'?' · '+it.owner:'');
     b.title=it.client+'\n'+it.why+(it.when?' ('+it.when+')':'')+(it.title?'\n'+it.title:'');
     b.append(rn,c,w);b.onclick=function(){var id=wcId(current);if(id)window.wmTasks.open(id,it.client);};li.appendChild(b);
-    if(window.wmTasks.done){var t=document.createElement('button');t.type='button';t.className='tick';t.title='Done: hide '+it.client+' until they message again';t.setAttribute('aria-label','Mark '+it.client+' as done');
+    if(window.wmTasks.done){var t=document.createElement('button');t.type='button';t.className='tick';t.title=LANG==='pt'?('Feito: esconder '+it.client+' até mandar mensagem de novo'):('Done: hide '+it.client+' until they message again');t.setAttribute('aria-label',LANG==='pt'?('Marcar '+it.client+' como feito'):('Mark '+it.client+' as done'));
       t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
       t.onclick=function(){markDone(it.client,li);};li.appendChild(t);}
     actList.appendChild(li);});
-  if(!undoShown())actFoot.textContent='Checked '+hhmm(new Date());}
+  if(!undoShown())actFoot.textContent=T('Checked')+' '+hhmm(new Date());}
 var UNDO=null;
 function undoShown(){return !!(UNDO&&UNDO.until>Date.now());}
-function showUndo(){actFoot.textContent='';if(!undoShown())return;actFoot.append(document.createTextNode(UNDO.client+' done · back when they message'));
-  var u=document.createElement('button');u.type='button';u.className='act-undo';u.textContent='Undo';
+function showUndo(){actFoot.textContent='';if(!undoShown())return;actFoot.append(document.createTextNode(UNDO.client+(LANG==='pt'?' feito · volta quando mandar mensagem':' done · back when they message')));
+  var u=document.createElement('button');u.type='button';u.className='act-undo';u.textContent=T('Undo');
   u.onclick=function(){var x=UNDO;UNDO=null;actFoot.textContent='';window.wmTasks.done(x.id,x.client,false).then(function(){loadTasks();});};actFoot.appendChild(u);}
 function markDone(client,li){var v=current,id=wcId(v);if(!id)return;li.classList.add('going');
   window.wmTasks.done(id,client,true).then(function(ok){
-    if(!ok){li.classList.remove('going');actFoot.textContent='Could not mark '+client+' as done. Open the report and try again.';return;}
+    if(!ok){li.classList.remove('going');actFoot.textContent=LANG==='pt'?('Não foi possível marcar '+client+' como feito. Abra o relatório e tente de novo.'):('Could not mark '+client+' as done. Open the report and try again.');return;}
     var r=TASKS[v];if(r&&r.items){r.items=r.items.filter(function(x){return x.client!==client;});}
     UNDO={client:client,id:id,until:Date.now()+10000};renderTasks(r||null);showUndo();
-    setTimeout(function(){if(UNDO&&UNDO.client===client&&!undoShown()){UNDO=null;actFoot.textContent='Checked '+hhmm(new Date());}},10200);
+    setTimeout(function(){if(UNDO&&UNDO.client===client&&!undoShown()){UNDO=null;actFoot.textContent=T('Checked')+' '+hhmm(new Date());}},10200);
     setTimeout(loadTasks,1500);}).catch(function(){li.classList.remove('going');});}
 function loadTasks(){var v=current,id=wcId(v);if(!id||!/^live-/.test(v||''))return;
   window.wmTasks.get(id).then(function(r){if(r){TASKS[v]=r;}if(current===v)renderTasks(TASKS[v]||null);}).catch(function(){});}
 function loadTasksSoon(){tTimers.forEach(clearTimeout);tTimers=[1500,5000,12000].map(function(ms){return setTimeout(loadTasks,ms);});}
 if(window.wmTasks){setOpen(store('wm-act-open')!=='0');setInterval(loadTasks,60000);}
+/* ---------- Português button: translates the open report (and keeps translating new text) ---------- */
+var trTimer=0,trFail=0;
+function trView(v){if(!window.wmTr||!v||!views[v]||!isReportUrl(wvUrl(v)))return Promise.resolve(null);var id=wcId(v);if(id==null)return Promise.resolve(null);
+  return window.wmTr.set(id,LANG==='pt').catch(function(){return null;});}
+function trSoon(){clearTimeout(trTimer);if(LANG!=='pt')return;trTimer=setTimeout(trTick,300);}
+function trTick(){if(LANG!=='pt'||!current)return;var v=current;trView(v).then(function(r){
+  if(LANG!=='pt'||current!==v)return;
+  if(r&&r.ok===false){trFail++;urlEl.textContent='Não foi possível traduzir agora (sem internet?). Tentando de novo…';}
+  else if(trFail){trFail=0;urlEl.textContent=updatedText(views[v]&&views[v].at);}});}
+setInterval(function(){if(LANG==='pt'&&current&&/^live-/.test(current)&&!document.hidden)trTick();},1500);
+function setLang(l){LANG=l==='pt'?'pt':'en';store('wm-lang',LANG);applyShell();
+  if(user){buildNav();document.querySelectorAll('button.nav').forEach(function(n){n.setAttribute('aria-current',String(n.dataset.view===current));});}
+  if(current){urlEl.textContent=updatedText(views[current].at);renderTasks(TASKS[current]||null);}
+  var ver=document.getElementById('ver');if(ver.dataset.v)ver.textContent=T('Version')+' '+ver.dataset.v;
+  var tg=document.getElementById('side-tgl'),mini=appEl.classList.contains('mini');tg.title=T(mini?'Expand':'Collapse');tg.setAttribute('aria-label',T(mini?'Expand the side panel':'Collapse the side panel'));
+  if(LANG==='pt'){var b=document.getElementById('b-lang-l');b.textContent='Traduzindo…';trView(current).then(function(){applyShell();});}
+  else Object.keys(views).forEach(function(v){trView(v);});}
+document.getElementById('b-lang').onclick=function(){setLang(LANG==='pt'?'en':'pt');};
+applyShell();
 function buildNav(){var nl=document.getElementById('navlist');nl.textContent='';
   PEOPLE[user].views.forEach(function(v){var b=document.createElement('button');b.className='nav';b.type='button';b.dataset.view=v;
-    var d=document.createElement('span');d.className='dot '+LABEL[v][1];b.appendChild(d);var lb=document.createElement('span');lb.className='lbl';lb.textContent=LABEL[v][0];b.appendChild(lb);b.title=LABEL[v][0];b.setAttribute('aria-label',LABEL[v][0]);b.onclick=function(){show(v);};nl.appendChild(b);});
+    var d=document.createElement('span');d.className='dot '+LABEL[v][1];b.appendChild(d);var lb=document.createElement('span');lb.className='lbl';lb.textContent=T(LABEL[v][0]);b.appendChild(lb);b.title=T(LABEL[v][0]);b.setAttribute('aria-label',T(LABEL[v][0]));b.onclick=function(){show(v);};nl.appendChild(b);});
   document.getElementById('who-dot').className='dot '+PEOPLE[user].dot;document.getElementById('mini-dot').className='dot '+PEOPLE[user].dot;document.getElementById('mini-dot').title=PEOPLE[user].name;document.getElementById('who-name').textContent=PEOPLE[user].name;
   document.getElementById('switch').hidden=user!=='christian';}
 
@@ -283,32 +338,32 @@ function buildNav(){var nl=document.getElementById('navlist');nl.textContent='';
 var gate=document.getElementById('gate'),gPick=document.getElementById('g-pick'),gPin=document.getElementById('g-pin'),pin1=document.getElementById('pin1'),pin2=document.getElementById('pin2'),msg=document.getElementById('g-msg'),chosen=null,fails=0,lockUntil=0;
 function openGate(forWho){appEl.inert=true;gate.hidden=false;msg.textContent='';pin1.value='';pin2.value='';
   if(forWho){chosen=forWho;gPick.hidden=true;gPin.hidden=false;var has=!!store('wm-pin-'+forWho);
-    document.getElementById('g-title').textContent=(has?'Welcome back, ':'Hello, ')+PEOPLE[forWho].name;
-    document.getElementById('g-sub').textContent=has?'Enter your PIN to open your reports.':'Choose a PIN (4 to 8 digits). You will use it every time you open the app.';
-    document.getElementById('l-pin1').textContent=has?'PIN':'New PIN';document.getElementById('confirm-wrap').hidden=has;pin2.required=!has;
+    document.getElementById('g-title').textContent=T(has?'Welcome back, ':'Hello, ')+PEOPLE[forWho].name;
+    document.getElementById('g-sub').textContent=T(has?'Enter your PIN to open your reports.':'Choose a PIN (4 to 8 digits). You will use it every time you open the app.');
+    document.getElementById('l-pin1').textContent=T(has?'PIN':'New PIN');document.getElementById('confirm-wrap').hidden=has;pin2.required=!has;
     document.getElementById('g-forgot').hidden=!has;
     setTimeout(function(){pin1.focus();},0);}
   else{chosen=null;gPin.hidden=true;gPick.hidden=false;var pp=document.getElementById('people');pp.textContent='';
     Object.keys(PEOPLE).forEach(function(k){var b=document.createElement('button');b.type='button';var d=document.createElement('span');d.className='dot '+PEOPLE[k].dot;b.appendChild(d);
-      b.appendChild(document.createTextNode(PEOPLE[k].name));var sm=document.createElement('small');sm.textContent=k==='christian'?'all reports':'own report';b.appendChild(sm);b.onclick=function(){openGate(k);};pp.appendChild(b);});
+      b.appendChild(document.createTextNode(PEOPLE[k].name));var sm=document.createElement('small');sm.textContent=T(k==='christian'?'all reports':'own report');b.appendChild(sm);b.onclick=function(){openGate(k);};pp.appendChild(b);});
     setTimeout(function(){var f=document.querySelector('#people button');if(f)f.focus();},0);}}
 document.getElementById('g-back').onclick=function(){openGate(null);};
-document.getElementById('g-forgot').onclick=async function(){if(!confirm('Reset the PIN for '+PEOPLE[chosen].name+'? For safety this also signs this person out of Claude in the app, so they will need to sign in again with their email.'))return;
+document.getElementById('g-forgot').onclick=async function(){if(!confirm(LANG==='pt'?('Redefinir o PIN de '+PEOPLE[chosen].name+'? Por segurança isso também tira essa pessoa do Claude no app, e ela vai precisar entrar de novo com o email.'):('Reset the PIN for '+PEOPLE[chosen].name+'? For safety this also signs this person out of Claude in the app, so they will need to sign in again with their email.')))return;
   store('wm-pin-'+chosen,null);store('wm-salt-'+chosen,null);if(user===chosen){clearViews();user=null;}
   try{if(window.wmUpdate&&window.wmUpdate.resetProfile)await window.wmUpdate.resetProfile(chosen);}catch(e){}openGate(chosen);};
 gPin.addEventListener('submit',async function(e){e.preventDefault();msg.textContent='';
-  if(Date.now()<lockUntil){msg.textContent='Too many attempts. Try again in a minute.';return;}
-  var p=pin1.value.trim();if(!/^\d{4,8}$/.test(p)){msg.textContent='The PIN must be 4 to 8 digits.';return;}
+  if(Date.now()<lockUntil){msg.textContent=T('Too many attempts. Try again in a minute.');return;}
+  var p=pin1.value.trim();if(!/^\d{4,8}$/.test(p)){msg.textContent=T('The PIN must be 4 to 8 digits.');return;}
   var key='wm-pin-'+chosen,saved=store(key);
-  if(!saved){if(p!==pin2.value.trim()){msg.textContent='The two PINs do not match.';return;}store(key,await hash(p,chosen));}
-  else if(await hash(p,chosen)!==saved){fails++;if(fails>=5){lockUntil=Date.now()+60000;fails=0;}msg.textContent='That PIN is not right.';pin1.value='';pin1.focus();return;}
+  if(!saved){if(p!==pin2.value.trim()){msg.textContent=T('The two PINs do not match.');return;}store(key,await hash(p,chosen));}
+  else if(await hash(p,chosen)!==saved){fails++;if(fails>=5){lockUntil=Date.now()+60000;fails=0;}msg.textContent=T('That PIN is not right.');pin1.value='';pin1.focus();return;}
   fails=0;signIn(chosen);});
 function signIn(who){if(user!==who){clearViews();}user=who;store('wm-user',who);buildNav();gate.hidden=true;appEl.inert=false;
   var v=store('wm-view-'+who);if(PEOPLE[who].views.indexOf(v)<0)v=PEOPLE[who].views[0];show(v);}
 document.getElementById('lock').onclick=function(){openGate(user);};
 document.getElementById('mini-lock').onclick=function(){openGate(user);};
 (function(){var t=document.getElementById('side-tgl');
-  function set(mini){appEl.classList.toggle('mini',mini);t.innerHTML=mini?'&#187;':'&#171;';t.title=mini?'Expand':'Collapse';t.setAttribute('aria-label',mini?'Expand the side panel':'Collapse the side panel');store('wm-side-mini',mini?'1':'0');}
+  function set(mini){appEl.classList.toggle('mini',mini);t.innerHTML=mini?'&#187;':'&#171;';t.title=T(mini?'Expand':'Collapse');t.setAttribute('aria-label',T(mini?'Expand the side panel':'Collapse the side panel'));store('wm-side-mini',mini?'1':'0');}
   var saved=store('wm-side-mini');set(saved===null?true:saved==='1');
   t.onclick=function(){set(!appEl.classList.contains('mini'));};})();
 document.getElementById('switch').onclick=function(){openGate(null);};
@@ -317,19 +372,20 @@ document.getElementById('switch').onclick=function(){openGate(null);};
 (function(){
   var U=window.wmUpdate;var ver=document.getElementById('ver'),chk=document.getElementById('chk');
   if(!U){chk.hidden=true;ver.textContent='';return;}
-  U.version().then(function(v){ver.textContent='Version '+v;});
+  U.version().then(function(v){ver.dataset.v=v;ver.textContent=T('Version')+' '+v;});
   var o=document.getElementById('upd'),t=document.getElementById('upd-t'),d=document.getElementById('upd-d'),bar=document.getElementById('upd-bar'),pr=document.getElementById('upd-prog'),pct=document.getElementById('upd-pct'),er=document.getElementById('upd-err'),btn=document.getElementById('upd-btn'),mode='';
   function lock(on){o.hidden=!on;document.querySelector('.app').inert=on||!document.getElementById('gate').hidden;if(on)setTimeout(function(){(btn.hidden?o.querySelector('.box'):btn).focus();},0);}
   o.querySelector('.box').tabIndex=-1;
   document.addEventListener('keydown',function(e){if(!o.hidden&&e.key==='Escape')e.preventDefault();},true);
-  btn.addEventListener('click',function(){if(mode==='ready'){btn.disabled=true;btn.textContent='Restarting…';U.install();}else{U.check();}});
-  chk.addEventListener('click',function(){chk.textContent='Checking…';U.check().finally(function(){setTimeout(function(){if(chk.textContent==='Checking…')chk.textContent='Check for updates';},1500);});});
+  btn.addEventListener('click',function(){if(mode==='ready'){btn.disabled=true;btn.textContent=T('Restarting…');U.install();}else{U.check();}});
+  chk.addEventListener('click',function(){chk.textContent=T('Checking…');U.check().finally(function(){setTimeout(function(){if(chk.textContent===T('Checking…'))chk.textContent=T('Check for updates');},1500);});});
   U.onState(function(s){mode=s.phase;
-    if(s.phase==='downloading'){t.textContent='Update required';d.textContent='Version '+s.version+' of WrapMates Reports is available. It is downloading now and must be installed before you can continue.';pr.hidden=false;bar.style.width=(s.percent||0)+'%';pct.textContent='Downloading… '+(s.percent||0)+'%';er.hidden=true;btn.hidden=true;lock(true);}
-    else if(s.phase==='ready'){t.textContent='Update ready';d.textContent='Version '+s.version+' has downloaded. Install it to continue; the app will close and reopen by itself.';pr.hidden=false;bar.style.width='100%';pct.textContent='Downloaded';er.hidden=true;btn.textContent='Install and restart';btn.disabled=false;btn.hidden=false;lock(true);}
-    else if(s.phase==='failed'){t.textContent='Update required';d.textContent='The update could not be downloaded. Check your internet connection and try again; the app cannot be used until it is updated.';pr.hidden=true;pct.textContent='';er.textContent=s.message||'';er.hidden=!s.message;btn.textContent='Try again';btn.disabled=false;btn.hidden=false;lock(true);}
-    else if(s.phase==='current'){chk.textContent='Up to date';lock(false);}
-    else if(s.phase==='check-failed'){chk.textContent='Could not check';}
+    var pt=LANG==='pt';
+    if(s.phase==='downloading'){t.textContent=T('Update required');d.textContent=pt?('A versão '+s.version+' do WrapMates Reports está disponível. Ela está baixando agora e precisa ser instalada antes de continuar.'):('Version '+s.version+' of WrapMates Reports is available. It is downloading now and must be installed before you can continue.');pr.hidden=false;bar.style.width=(s.percent||0)+'%';pct.textContent=T('Downloading…')+' '+(s.percent||0)+'%';er.hidden=true;btn.hidden=true;lock(true);}
+    else if(s.phase==='ready'){t.textContent=T('Update ready');d.textContent=pt?('A versão '+s.version+' foi baixada. Instale para continuar; o app fecha e abre de novo sozinho.'):('Version '+s.version+' has downloaded. Install it to continue; the app will close and reopen by itself.');pr.hidden=false;bar.style.width='100%';pct.textContent=T('Downloaded');er.hidden=true;btn.textContent=T('Install and restart');btn.disabled=false;btn.hidden=false;lock(true);}
+    else if(s.phase==='failed'){t.textContent=T('Update required');d.textContent=pt?'Não foi possível baixar a atualização. Verifique a internet e tente de novo; o app só pode ser usado depois de atualizado.':'The update could not be downloaded. Check your internet connection and try again; the app cannot be used until it is updated.';pr.hidden=true;pct.textContent='';er.textContent=s.message||'';er.hidden=!s.message;btn.textContent=T('Try again');btn.disabled=false;btn.hidden=false;lock(true);}
+    else if(s.phase==='current'){chk.textContent=T('Up to date');lock(false);}
+    else if(s.phase==='check-failed'){chk.textContent=T('Could not check');}
   });
 })();
 </script>

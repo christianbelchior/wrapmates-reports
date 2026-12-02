@@ -5,7 +5,7 @@
 
 module.exports.capture = function capture() {
   if (!document.getElementById('report-data')) return null;
-  function txt(e) { return e ? (e.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  function txt(e) { return e ? ((window.__wmTrText ? window.__wmTrText(e) : e.textContent) || '').replace(/\s+/g, ' ').trim() : ''; }
   var s = { at: Date.now(), view: document.body.dataset.wmView || 'home', section: '', search: '', card: '', tab: '', y: window.scrollY || 0, sy: 0 };
   var bt = document.querySelector('#wm-bar .wm-bt');
   if (s.view !== 'home' && bt) s.section = txt(bt);
@@ -30,7 +30,7 @@ module.exports.restore = function restore(s) {
   if (!document.getElementById('report-data') || !tiles.length) return 'wait';
   if (window.__wmRestored) return true;
   window.__wmRestored = true;
-  function txt(e) { return e ? (e.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  function txt(e) { return e ? ((window.__wmTrText ? window.__wmTrText(e) : e.textContent) || '').replace(/\s+/g, ' ').trim() : ''; }
   function wait(fn, ms, cb) { var t0 = Date.now(); (function loop() { var r = fn(); if (r) return cb(r); if (Date.now() - t0 > ms) return cb(null); setTimeout(loop, 80); })(); }
   function scrollTo(y) { if (y > 0) setTimeout(function () { window.scrollTo(0, y); }, 250); }
   function openCard() {

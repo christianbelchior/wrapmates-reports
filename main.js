@@ -89,6 +89,42 @@ ipcMain.handle('tasks-done', async (_e, id, client, on) => {
   }
   return false;
 });
+// ---------- Portuguese: translate the open report in one click ----------
+const { translate } = require('./translate.js');
+const TR_PAGE = require('./translate-page.js').toString();
+const trBusy = new Set();
+function trCall(op, arg) { return '(' + TR_PAGE + ')(' + JSON.stringify(op) + ',' + JSON.stringify(arg || null) + ')'; }
+// on=true: translate everything shown now (and keep up with new text); on=false: back to English.
+ipcMain.handle('tr-set', async (_e, id, on) => {
+  const frames = reportFrames(id);
+  if (!on) {
+    for (const f of frames) { try { await f.executeJavaScript(trCall('off')); } catch {} }
+    return { ok: true };
+  }
+  if (trBusy.has(id)) return { ok: true, busy: true };
+  trBusy.add(id);
+  try {
+    let found = false;
+    for (const f of frames) {
+      let need;
+      try { need = await f.executeJavaScript(trCall('scan')); } catch { continue; }
+      if (!Array.isArray(need)) continue;
+      found = true;
+      // A few rounds: applying translations can reveal more text (e.g. a card that finishes building).
+      for (let round = 0; round < 4 && need.length; round++) {
+        const map = await translate(need.map(String).slice(0, 400));
+        need = await f.executeJavaScript(trCall('apply', map));
+        if (!Array.isArray(need)) break;
+      }
+    }
+    return { ok: true, found };
+  } catch (err) {
+    return { ok: false, error: String((err && err.message) || err).slice(0, 200) };
+  } finally {
+    trBusy.delete(id);
+  }
+});
+
 // ---------- Back / reload keep your place in the report ----------
 const NAV = require('./nav-state.js');
 const NAV_CAPTURE = '(' + NAV.capture.toString() + ')()';
