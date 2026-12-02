@@ -235,54 +235,6 @@ function allowedInWebview(url, who) {
   if (who === 'christian' && /^\/code\/artifacts\/?$/.test(path)) return true; // "All reports" gallery
   return false; // chats, history, new conversation, projects, settings…
 }
-// ---------- Email and WhatsApp open in a layer inside the app (not the browser) ----------
-// Each person has their own WhatsApp / Gmail sign-in (partition persist:ext-<who>), remembered on this computer.
-const PEOPLE_IDS = ['mark', 'christian', 'alessandro'];
-function isExt(contents) {
-  try { return PEOPLE_IDS.some((w) => contents.session === session.fromPartition('persist:ext-' + w)); } catch { return false; }
-}
-function waSend(phone, text) {
-  phone = String(phone || '').replace(/\D/g, '');
-  if (!phone) return 'https://web.whatsapp.com/';
-  return 'https://web.whatsapp.com/send?phone=' + phone + (text ? '&text=' + encodeURIComponent(text) : '');
-}
-// A link that belongs in the WhatsApp or Email layer -> { kind, url }, else null.
-function toInside(url) {
-  let u;
-  try { u = new URL(url); } catch { return null; }
-  if (u.protocol === 'mailto:') {
-    const q = new URLSearchParams({ view: 'cm', fs: '1', to: decodeURIComponent(u.pathname || '') });
-    for (const [from, to] of [['subject', 'su'], ['body', 'body'], ['cc', 'cc'], ['bcc', 'bcc']]) { const v = u.searchParams.get(from); if (v) q.set(to, v); }
-    return { kind: 'email', url: 'https://mail.google.com/mail/?' + q.toString() };
-  }
-  if (u.protocol === 'whatsapp:') return { kind: 'whatsapp', url: waSend(u.searchParams.get('phone'), u.searchParams.get('text')) };
-  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
-  const host = u.hostname.replace(/^www\./, '');
-  if (host === 'wa.me') return { kind: 'whatsapp', url: waSend(u.pathname.slice(1), u.searchParams.get('text')) };
-  if (host === 'api.whatsapp.com' || host === 'whatsapp.com') {
-    if (/^\/send/.test(u.pathname)) return { kind: 'whatsapp', url: waSend(u.searchParams.get('phone'), u.searchParams.get('text')) };
-    return null;
-  }
-  if (host === 'web.whatsapp.com') return { kind: 'whatsapp', url: u.toString() };
-  if (host === 'mail.google.com') return { kind: 'email', url: u.toString() };
-  return null;
-}
-function openInside(x) {
-  if (!x || !mainWin || mainWin.isDestroyed()) return false;
-  mainWin.webContents.send('open-inside', x);
-  if (mainWin.isMinimized()) mainWin.restore();
-  mainWin.focus();
-  return true;
-}
-// What the WhatsApp / Email layer may show: WhatsApp Web and Google (Gmail and its sign-in).
-function extAllowed(url) {
-  let u;
-  try { u = new URL(url); } catch { return false; }
-  if (u.protocol === 'about:' || u.protocol === 'blob:' || u.protocol === 'data:') return true;
-  if (u.protocol !== 'https:') return false;
-  return /(^|\.)(google\.com|google\.co\.uk|gstatic\.com|googleusercontent\.com|googleapis\.com|whatsapp\.com|whatsapp\.net)$/.test(u.hostname);
-}
-
 // ---------- "Needs action" alerts: taskbar number + flashing ----------
 ipcMain.handle('badge-set', (_e, n, dataUrl) => {
   if (!mainWin || mainWin.isDestroyed()) return;
@@ -317,29 +269,10 @@ app.on('web-contents-created', (_e, contents) => {
   });
   contents.on('did-attach-webview', (_ev, wc) => { homes.set(wc.id, pendingSrc.shift()); });
 
-  const isExtWv = () => contents.getType() === 'webview' && isExt(contents);
-  const isWv = () => contents.getType() === 'webview' && !isExt(contents);
-  // The WhatsApp / Email layer: stays on WhatsApp Web and Google; anything else opens in the normal browser.
-  if (contents.getType() === 'webview') {
-    contents.on('will-frame-navigate', (details) => {
-      if (!isWv() || details.isMainFrame) return; // the main frame is handled by will-navigate
-      const x = toInside(details.url);
-      if (x) { details.preventDefault(); openInside(x); }
-    });
-  }
-  // Report links: WhatsApp and email open in the layer inside the app; other links (phone numbers etc.) in the normal browser / apps.
+  const isWv = () => contents.getType() === 'webview';
+  // Links to Gmail, WhatsApp, phone numbers etc. open in the normal browser / apps.
   contents.setWindowOpenHandler(({ url }) => {
-    if (isExtWv()) {
-      const x = toInside(url);
-      if (x && x.kind === 'whatsapp' && /web\.whatsapp\.com/.test(contents.getURL())) contents.loadURL(x.url);
-      else if (x) openInside(x);
-      else if (extAllowed(url)) return { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, width: 900, height: 760 } }; // e.g. Google sign-in
-      else shell.openExternal(url);
-      return { action: 'deny' };
-    }
     if (isWv()) {
-      const inside = toInside(url);
-      if (inside) { openInside(inside); return { action: 'deny' }; }
       const who = whoFor(contents);
       if (isAsset(url)) openViewer(contents, url);
       else if (allowedInWebview(url, who)) contents.loadURL(url);
@@ -350,13 +283,7 @@ app.on('web-contents-created', (_e, contents) => {
     return { action: 'deny' };
   });
   contents.on('will-navigate', (e, url) => {
-    if (isExtWv()) {
-      if (!extAllowed(url)) { e.preventDefault(); const x = toInside(url); if (x) openInside(x); else shell.openExternal(url); }
-      return;
-    }
     if (isWv()) {
-      const inside = toInside(url);
-      if (inside) { e.preventDefault(); openInside(inside); return; }
       if (isAsset(url) && isReportPage(contents.getURL())) { e.preventDefault(); openViewer(contents, url); return; }
       if (!allowedInWebview(url, whoFor(contents))) {
         e.preventDefault();
@@ -367,7 +294,6 @@ app.on('web-contents-created', (_e, contents) => {
     }
     const bw = BrowserWindow.fromWebContents(contents);
     if (bw && bw.__viewer && isAsset(url)) return;
-    if (isExt(contents) && extAllowed(url)) return; // a Google / WhatsApp pop-up (sign-in) moving between its own pages
     if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); }
   });
   {
@@ -385,12 +311,7 @@ app.on('web-contents-created', (_e, contents) => {
 
 app.whenReady().then(() => {
   app.setAppUserModelId('com.wrapmates.reports'); // Windows notifications show as "WrapMates Reports"
-  for (const who of PEOPLE_IDS) {
-    session.fromPartition('persist:claude-' + who).setUserAgent(CHROME_UA);
-    const ext = session.fromPartition('persist:ext-' + who);
-    ext.setUserAgent(CHROME_UA); // WhatsApp Web and Google sign-in only work for a normal Chrome
-    ext.setPermissionRequestHandler((_wc, perm, cb) => cb(['notifications', 'media', 'clipboard-read', 'clipboard-sanitized-write', 'fullscreen'].includes(perm)));
-  }
+  for (const who of ['mark', 'christian', 'alessandro']) session.fromPartition('persist:claude-' + who).setUserAgent(CHROME_UA);
   createWindow();
   checkNow();
   setInterval(checkNow, 30 * 60 * 1000);

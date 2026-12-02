@@ -92,16 +92,6 @@ iframe,webview{position:absolute;inset:0;width:100%;height:100%;border:0;backgro
 .ghint .box{background:#121A38;border:1px solid var(--rule);border-radius:12px;max-width:460px;padding:24px}
 .ghint h2{margin:0 0 8px;font-size:18px}.ghint p{color:#C8CDE2;line-height:1.5;margin:0 0 14px}
 .ghint button{all:unset;cursor:pointer;background:var(--orange);color:var(--navy);font-weight:600;padding:9px 16px;border-radius:8px}
-/* WhatsApp / Email layer inside the app */
-.d-wa{background:#25D366}.d-em{background:#EA4335}
-.ext{position:absolute;inset:0;z-index:4;background:#fff}
-.ext-bar{position:absolute;top:0;left:0;right:0;height:40px;background:var(--side);display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:2px solid var(--orange);z-index:2}
-.ext-bar button{all:unset;cursor:pointer;color:var(--txt);padding:5px 10px;border-radius:6px;font-size:13px;display:inline-flex;align-items:center;gap:7px}
-.ext-bar button:hover{background:#1B2550}.ext-bar button:focus-visible{outline:2px solid var(--orange)}
-.ext-bar button[aria-pressed="true"]{background:#1B2550;box-shadow:inset 0 -2px 0 var(--orange)}
-.ext-bar .back{font-weight:600;border:1px solid var(--rule);margin-right:8px}
-.ext-bar span{margin-left:auto;color:var(--muted);font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:45%}
-.ext webview{position:absolute;top:40px;left:0;right:0;bottom:0;width:100%;height:calc(100% - 40px);border:0}
 .act-top{display:flex;gap:4px;align-items:stretch}.act-top .act-btn{flex:1;min-width:0}
 .act-bell{all:unset;box-sizing:border-box;flex:none;width:38px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;background:#141C3F;border:1px solid var(--rule);color:var(--orange)}
 .act-bell:hover{background:#1B2550}.act-bell:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
@@ -147,9 +137,7 @@ iframe,webview{position:absolute;inset:0;width:100%;height:100%;border:0;backgro
     <div class="brand"><img class="mk" src="mark.png" alt=""><div><b>WrapMates</b><small data-t>Reports</small></div><button type="button" class="sbtn" id="side-tgl" aria-label="Collapse the side panel" title="Collapse">&#171;</button></div>
     <div class="grp" data-t>Live · refreshed every hour</div>
     <div id="navlist"></div>
-    <div class="grp" id="msg-grp" data-t>Messages</div>
-    <button type="button" class="nav" data-ext="whatsapp" title="WhatsApp" aria-label="WhatsApp"><span class="dot d-wa"></span><span class="lbl">WhatsApp</span></button>
-    <button type="button" class="nav" data-ext="email" title="Email" aria-label="Email"><span class="dot d-em"></span><span class="lbl" data-t>Email</span></button>
+
     <div class="act" id="act" hidden>
       <div class="act-top">
       <button type="button" class="act-btn" id="act-btn" aria-expanded="false" aria-controls="act-list" title="Clients that need action">
@@ -177,14 +165,6 @@ iframe,webview{position:absolute;inset:0;width:100%;height:100%;border:0;backgro
           <span class="busy" id="b-lang-busy" hidden>Traduzindo…</span>
         </div>
         <span id="b-url"></span>
-      </div>
-      <div class="ext" id="ext" hidden>
-        <div class="ext-bar">
-          <button type="button" class="back" id="ext-back">&#8592; <span data-t>Back to report</span></button>
-          <button type="button" data-ext="whatsapp" aria-pressed="false"><span class="dot d-wa"></span>WhatsApp</button>
-          <button type="button" data-ext="email" aria-pressed="false"><span class="dot d-em"></span><span data-t>Email</span></button>
-          <span id="ext-hint"></span>
-        </div>
       </div>
       <div class="ghint" id="ghint" hidden>
         <div class="box">
@@ -252,8 +232,6 @@ var PT={
   'Nothing waiting on us right now.':'Nada esperando por nós agora.','Checked':'Verificado às','Undo':'Desfazer',
   'New enquiry':'Novo pedido','Waiting too long':'Esperando há muito tempo','Urgent':'Urgente','Waiting on us':'Esperando por nós','Design needed':'Precisa de design','Promised':'Prometido',
   'Collapse':'Recolher','Expand':'Expandir','Collapse the side panel':'Recolher o painel lateral','Expand the side panel':'Expandir o painel lateral','Clients that need action':'Clientes que precisam de ação',
-  'Messages':'Mensagens','Email':'Email','Back to report':'Voltar ao relatório',
-  'Sign in once; it stays signed in on this computer.':'Entre uma vez; fica conectado neste computador.',
   'Version':'Versão','Update required':'Atualização obrigatória','Update ready':'Atualização pronta','Install and restart':'Instalar e reiniciar','Try again':'Tentar de novo','Restarting…':'Reiniciando…','Downloaded':'Baixado','Downloading…':'Baixando…'
 };
 var LANG=(function(){try{return localStorage.getItem('wm-lang')==='pt'?'pt':'en';}catch(e){return 'en';}})();
@@ -274,22 +252,8 @@ async function hash(pin,who){var salt=store('wm-salt-'+who);if(!salt){var a=new 
   var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+who+':'+pin));return Array.from(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,'0');}).join('');}
 
 /* ---------- views (each person has their own Claude sign-in) ---------- */
-function clearViews(){Object.keys(views).forEach(function(v){views[v].el.remove();});views={};current=null;closeExt();Object.keys(EXT).forEach(function(k){EXT[k].el.remove();});EXT={};}
-/* ---------- WhatsApp / Email layer: report links and the side-panel buttons open here, not in the browser ---------- */
-var EXT={},extOn=null,extEl=document.getElementById('ext');
-var EXT_HOME={whatsapp:'https://web.whatsapp.com/',email:'https://mail.google.com/mail/u/0/#inbox'};
-function extWv(k){if(EXT[k])return EXT[k];var wv=document.createElement('webview');wv.setAttribute('partition','persist:ext-'+user);wv.setAttribute('allowpopups','');wv.src=EXT_HOME[k];wv.hidden=true;extEl.appendChild(wv);
-  var e=EXT[k]={el:wv,ready:false,next:null};wv.addEventListener('dom-ready',function(){if(e.ready)return;e.ready=true;if(e.next){var u=e.next;e.next=null;wv.loadURL(u).catch(function(){});}});return e;}
-function openExt(k,url){if(!user||!EXT_HOME[k])return;var e=extWv(k);
-  if(url&&url!==EXT_HOME[k]){if(e.ready)e.el.loadURL(url).catch(function(){});else e.next=url;}
-  Object.keys(EXT).forEach(function(x){EXT[x].el.hidden=x!==k;});extOn=k;extEl.hidden=false;
-  extEl.querySelectorAll('.ext-bar [data-ext]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.ext===k));});
-  document.querySelectorAll('aside button.nav').forEach(function(b){b.setAttribute('aria-current',String(b.dataset.ext===k));});
-  document.getElementById('ext-hint').textContent=T('Sign in once; it stays signed in on this computer.');}
-function closeExt(){extEl.hidden=true;extOn=null;document.querySelectorAll('aside button.nav').forEach(function(b){b.setAttribute('aria-current',String(!!current&&b.dataset.view===current));});}
-document.getElementById('ext-back').onclick=closeExt;
-document.querySelectorAll('[data-ext]').forEach(function(b){b.addEventListener('click',function(){openExt(b.dataset.ext);});});
-if(window.wmExt)window.wmExt.onOpen(function(x){if(x&&(x.kind==='whatsapp'||x.kind==='email'))openExt(x.kind,String(x.url||''));});
+function clearViews(){Object.keys(views).forEach(function(v){views[v].el.remove();});views={};current=null;}
+
 function updatedText(at){return at?(T('Updated')+' '+hhmm(at)+' · '+T('refreshes every hour')):T('Loading…');}
 function stamp(v){views[v].at=new Date();if(current===v)urlEl.textContent=updatedText(views[v].at);}
 function ensureWv(v){if(views[v])return views[v].el;var wv=document.createElement('webview');wv.setAttribute('partition','persist:claude-'+user);wv.setAttribute('allowpopups','');wv.src=URLS[v];wv.hidden=true;wrap.appendChild(wv);
@@ -318,7 +282,7 @@ document.getElementById('b-back').onclick=function(){var v=current,w=v&&views[v]
     if(w.el.canGoBack()){remember(v);w.el.goBack();}
     else if(!isReportUrl(wvUrl(v))){remember(v);w.el.loadURL(URLS[v]);}});};
 document.getElementById('b-reload').onclick=function(){if(current)reloadView(current);};
-function show(v){if(!user||PEOPLE[user].views.indexOf(v)<0)return;ghint.hidden=true;closeExt();
+function show(v){if(!user||PEOPLE[user].views.indexOf(v)<0)return;ghint.hidden=true;
   document.querySelectorAll('button.nav').forEach(function(n){n.setAttribute('aria-current',String(n.dataset.view===v));});
   ensureWv(v);Object.keys(views).forEach(function(k){views[k].el.hidden=k!==v;});current=v;
   urlEl.textContent=updatedText(views[v].at);store('wm-view-'+user,v);trSoon();
